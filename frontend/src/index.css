@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: 47 93 58;     /* forest green  #2F5D3A */
+  --color-secondary: 61 106 138; /* mountain blue #3D6A8A */
+  --color-cream: 250 248 244;    /* warm white    #FAF8F4 */
+  --color-sand: 233 225 208;     /* beige         #E9E1D0 */
+  --color-earth: 138 111 77;     /* earth         #8A6F4D */
+  --color-ink: 51 56 60;         /* neutral grey  */
+}
+
+@layer base {
+  body { @apply bg-cream text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-serif; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-secondary; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .card { @apply rounded-xl bg-white border border-sand shadow-sm transition-shadow hover:shadow-md; }
+}
