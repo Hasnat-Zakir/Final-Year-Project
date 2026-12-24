@@ -44,6 +44,14 @@ const noStoreWhenAuthenticated = (req, res, next) => {
   next();
 };
 
+// Cookie-based endpoints (refresh / logout) must only be called from our own website. Browsers always send an Origin
+// header on cross-site POSTs, so a request from any other site is refused. Requests without Origin (tools, same-origin) pass.
+exports.requireTrustedOrigin = (req, res, next) => {
+  const o = req.headers.origin;
+  if (o && !env.clientOrigins.includes(o.replace(/\/+$/, ''))) return res.status(403).json({ success: false, message: 'Origin not allowed' });
+  next();
+};
+
 exports.applySecurity = (app) => {
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cors({ origin: env.clientOrigins, credentials: true }));

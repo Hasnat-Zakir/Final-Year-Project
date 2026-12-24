@@ -1,6 +1,10 @@
 const router = require('express').Router();
 
-router.get('/health', (req, res) => res.json({ success: true, data: { status: 'ok', time: new Date().toISOString() } }));
+// Reports 503 when the database is not connected, so the host can see that the API is unhealthy.
+router.get('/health', (req, res) => {
+  const db = require('mongoose').connection.readyState === 1;
+  res.status(db ? 200 : 503).json({ success: db, data: { status: db ? 'ok' : 'database_unavailable', database: db ? 'connected' : 'disconnected', time: new Date().toISOString() } });
+});
 
 router.use('/auth', require('./auth.routes'));
 router.use('/users', require('./user.routes'));

@@ -1,0 +1,27 @@
+# Optional Render "Blueprint" for the backend. It uses the FREE plan and never asks for a paid one.
+# Secrets are marked sync:false, so Render asks you to type them in its dashboard; they are not stored in this file.
+services:
+  - type: web
+    name: gb-tourism-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: COOKIE_SAMESITE, value: none }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: STORAGE_DRIVER, value: cloudinary }
+      - { key: PRIVATE_STORAGE, value: gridfs }
+      - { key: MONGO_URI, sync: false }
+      - { key: CLIENT_URL, sync: false }
+      - { key: JWT_ACCESS_SECRET, sync: false }
+      - { key: JWT_REFRESH_SECRET, sync: false }
+      - { key: CLOUDINARY_URL, sync: false }
+      - { key: SMTP_HOST, sync: false }
+      - { key: SMTP_PORT, sync: false }
+      - { key: SMTP_USER, sync: false }
+      - { key: SMTP_PASS, sync: false }
+      - { key: SMTP_FROM, sync: false }

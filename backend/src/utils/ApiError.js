@@ -10,6 +10,7 @@ class ApiError extends Error {
   static forbidden(m = 'You do not have permission') { return new ApiError(403, m); }
   static notFound(m = 'Resource not found') { return new ApiError(404, m); }
   static conflict(m = 'Conflict') { return new ApiError(409, m); }
+  static unavailable(m = 'Service temporarily unavailable') { return new ApiError(503, m); }
   static badGateway(m = 'Upstream service unavailable') { return new ApiError(502, m); }
 }
 module.exports = ApiError;

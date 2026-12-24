@@ -3,6 +3,9 @@ import axios from 'axios'
 // Empty in development (Vite proxies /api to the backend). Set VITE_API_URL=https://your-backend.example.com when the
 // frontend and backend are hosted on different domains.
 export const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+// Where Socket.IO connects. Vercel cannot proxy WebSockets, so with the Vercel proxy setup this is the backend address while
+// VITE_API_URL stays empty. Defaults to VITE_API_URL.
+export const SOCKET_ORIGIN = (import.meta.env.VITE_SOCKET_URL || API_ORIGIN).replace(/\/+$/, '')
 const client = axios.create({ baseURL: API_ORIGIN + '/api/v1', withCredentials: true })
 
 // Pictures are saved as "/uploads/..."; on a separate backend domain they must point at that backend.

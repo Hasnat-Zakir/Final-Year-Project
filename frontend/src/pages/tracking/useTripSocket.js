@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
-import { API_ORIGIN, getAccessToken, refresh } from '../../api/client'
+import { SOCKET_ORIGIN, getAccessToken, refresh } from '../../api/client'
 
 // Joins a trip's protected realtime room. Returns live locations keyed by user, trip info, and a send() for sharing.
 export default function useTripSocket(code) {
@@ -12,7 +12,7 @@ export default function useTripSocket(code) {
     let closed = false
     let retried = false
     const connect = async () => {
-      const s = io(API_ORIGIN || undefined, { auth: { token: getAccessToken() }, transports: ['websocket'], reconnection: false })
+      const s = io(SOCKET_ORIGIN || undefined, { auth: { token: getAccessToken() }, transports: ['websocket'], reconnection: false })
       sock.current = s
       const rejoin = () => s.emit('trip:join', code, (res) => {
         if (closed) return

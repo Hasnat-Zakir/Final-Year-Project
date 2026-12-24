@@ -107,7 +107,7 @@ async function openReceipt(user, id) {
   const p = await loadPayment(id);
   const allowed = String(p.tourist) === String(user._id) || (await canReview(user, p));
   if (!allowed || !p.receipt?.key || !(await privateStorage.exists(p.receipt.key))) throw ApiError.notFound('Receipt not found');
-  return { stream: privateStorage.stream(p.receipt.key), mimeType: p.receipt.mimeType, name: `receipt-${p.transactionRef}` };
+  return { stream: await privateStorage.stream(p.receipt.key), mimeType: p.receipt.mimeType, name: `receipt-${p.transactionRef}` };
 }
 
 async function listMine(user, query) {

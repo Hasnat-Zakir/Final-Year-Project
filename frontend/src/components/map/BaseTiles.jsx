@@ -25,7 +25,7 @@ export default function BaseTiles({ boundary = true }) {
     <>
       <TileLayer
         attribution='Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, HERE, Garmin, Intermap, USGS, NGA, &copy; OpenStreetMap contributors, and the GIS user community | Boundary: <a href="https://www.geoboundaries.org">geoBoundaries</a>'
-        url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
+        url={import.meta.env.VITE_TILE_URL || 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'}
         maxZoom={19}
       />
       {boundary && geo && <>

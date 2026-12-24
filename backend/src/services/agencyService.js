@@ -71,7 +71,7 @@ async function openDocument(agencyId, docId) {
   const a = await repo.findById(agencyId);
   const doc = a?.documents.id(docId);
   if (!doc || !(await privateStorage.exists(doc.key))) throw ApiError.notFound('Document not found');
-  return { stream: privateStorage.stream(doc.key), mimeType: doc.mimeType, name: doc.name };
+  return { stream: await privateStorage.stream(doc.key), mimeType: doc.mimeType, name: doc.name };
 }
 const openOwnDocument = async (user, docId) => openDocument((await getOwned(user))._id, docId);
 

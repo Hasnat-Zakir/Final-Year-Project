@@ -5,6 +5,7 @@
 //   node scripts/seed-stays-tours.js        (after seed-content.js and seed-demo.js)
 // Re-running is safe: everything is matched by slug / email and replaced.
 require('dotenv').config();
+require('./_guard')('seed-stays-tours.js');
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const { connectDB } = require('../src/config/db');

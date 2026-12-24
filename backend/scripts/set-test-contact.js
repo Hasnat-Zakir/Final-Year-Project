@@ -1,5 +1,6 @@
 // Puts made-up TEST contact details on the website (footer, WhatsApp button). Replace them in Admin -> Website settings.
 require('dotenv').config();
+require('./_guard')('set-test-contact.js');
 const mongoose = require('mongoose');
 const { connectDB } = require('../src/config/db');
 const S = require('../src/models/WebsiteSettings');

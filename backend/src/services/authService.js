@@ -5,6 +5,7 @@ const ApiError = require('../utils/ApiError');
 const t = require('../utils/tokens');
 const mailer = require('../utils/mailer');
 const env = require('../config/env');
+const logger = require('../utils/logger');
 
 const MAX_SESSIONS = 5;
 const REFRESH_MS = 7 * 24 * 3600 * 1000;
@@ -70,12 +71,15 @@ async function changePassword(userId, { currentPassword, newPassword }) {
 }
 
 async function forgotPassword(email) {
+  // Said for everybody (never per account), so it does not reveal which emails exist.
+  if (process.env.NODE_ENV === 'production' && !mailer.isConfigured()) throw ApiError.unavailable('Password reset by e-mail is not available right now. Please contact the site administrator.');
   const user = await users.model.findOne({ email: String(email).toLowerCase() });
   if (!user) return; // never reveal whether the email exists
   const raw = t.randomToken();
   await users.model.updateOne({ _id: user._id }, { $set: { resetToken: { hash: t.sha256(raw), expiresAt: new Date(Date.now() + 3600 * 1000) } } });
   const link = `${env.clientUrl}/reset-password?token=${raw}`;
-  await mailer.sendMail({ to: user.email, subject: 'Reset your password', text: `Use this link within 1 hour: ${link}` });
+  try { await mailer.sendMail({ to: user.email, subject: 'Reset your password', text: `Use this link within 1 hour: ${link}` }); }
+  catch (e) { logger.error(`Could not send reset e-mail: ${e.message}`); } // never turn a mail failure into a response that reveals the account exists
 }
 
 async function resetPassword({ token, password }) {
