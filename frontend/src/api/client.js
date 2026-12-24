@@ -1,6 +1,19 @@
 import axios from 'axios'
 
-const client = axios.create({ baseURL: '/api/v1', withCredentials: true })
+// Empty in development (Vite proxies /api to the backend). Set VITE_API_URL=https://your-backend.example.com when the
+// frontend and backend are hosted on different domains.
+export const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+const client = axios.create({ baseURL: API_ORIGIN + '/api/v1', withCredentials: true })
+
+// Pictures are saved as "/uploads/..."; on a separate backend domain they must point at that backend.
+const UPLOADS = /(^|["'(=\s])\/uploads\//g
+const absolutize = (v) => {
+  if (!API_ORIGIN) return v
+  if (typeof v === 'string') return v.includes('/uploads/') ? v.replace(UPLOADS, (_, p) => p + API_ORIGIN + '/uploads/') : v
+  if (Array.isArray(v)) return v.map(absolutize)
+  if (v && typeof v === 'object' && v.constructor === Object) { const o = {}; for (const k in v) o[k] = absolutize(v[k]); return o }
+  return v
+}
 
 let accessToken = null
 let onAuthLost = () => {}
@@ -16,7 +29,7 @@ client.interceptors.request.use((cfg) => {
 // One shared refresh call so parallel 401s don't rotate the cookie twice.
 let refreshing = null
 const refresh = () => {
-  refreshing ??= axios.post('/api/v1/auth/refresh', null, { withCredentials: true })
+  refreshing ??= axios.post(API_ORIGIN + '/api/v1/auth/refresh', null, { withCredentials: true })
     .then((r) => { accessToken = r.data.data.accessToken; return r.data.data })
     .finally(() => { refreshing = null })
   return refreshing
@@ -24,7 +37,7 @@ const refresh = () => {
 export { refresh }
 
 client.interceptors.response.use(
-  (res) => res.data,
+  (res) => absolutize(res.data),
   async (err) => {
     const cfg = err.config
     const isAuthCall = cfg?.url?.startsWith('/auth/')

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { io } from 'socket.io-client'
 import { FiBell } from 'react-icons/fi'
-import client, { getAccessToken } from '../../api/client'
+import client, { API_ORIGIN, getAccessToken } from '../../api/client'
 
 // Bell with unread count. New notifications arrive live over the user's private socket channel.
 export default function NotificationBell({ basePath }) {
@@ -13,7 +13,7 @@ export default function NotificationBell({ basePath }) {
   const load = useCallback(() => client.get('/notifications', { params: { limit: 8 } }).then((r) => { setItems(r.data); setUnread(r.meta.unread) }).catch(() => {}), [])
   useEffect(() => {
     load()
-    const s = io({ auth: { token: getAccessToken() }, transports: ['websocket'], reconnection: true })
+    const s = io(API_ORIGIN || undefined, { auth: { token: getAccessToken() }, transports: ['websocket'], reconnection: true })
     s.on('notification', () => load())
     s.on('connect_error', () => { s.auth = { token: getAccessToken() } }) // pick up refreshed token on retry
     return () => s.close()

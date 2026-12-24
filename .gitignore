@@ -1,1 +1,9 @@
 .devdb/
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+backend/uploads/*
+!backend/uploads/.gitkeep
+*.log

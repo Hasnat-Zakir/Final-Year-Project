@@ -12,7 +12,7 @@ const fail = (ack, e) => typeof ack === 'function' && ack({ ok: false, error: e.
 // Socket.IO server. Every connection must present a valid access token; rooms are joined only after a per-trip
 // authorisation check (agency owner, confirmed traveller, or tracking:view:any admin).
 function init(server) {
-  const io = new Server(server, { cors: { origin: env.clientUrl, credentials: true }, maxHttpBufferSize: 1e4 });
+  const io = new Server(server, { cors: { origin: env.clientOrigins, credentials: true }, maxHttpBufferSize: 1e4 });
   bus.set(io);
 
   io.use(async (socket, next) => {

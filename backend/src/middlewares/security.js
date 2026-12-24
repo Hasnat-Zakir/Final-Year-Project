@@ -46,7 +46,7 @@ const noStoreWhenAuthenticated = (req, res, next) => {
 
 exports.applySecurity = (app) => {
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-  app.use(cors({ origin: env.clientUrl, credentials: true }));
+  app.use(cors({ origin: env.clientOrigins, credentials: true }));
   app.use(noStoreWhenAuthenticated);
   app.use(sanitizeInput);
 };
