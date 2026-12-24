@@ -30,5 +30,7 @@ crud('blog', 'blog');
 crud('faqs', 'faqs');
 crud('testimonials', 'testimonials');
 crud('emergency-contacts', 'emergency');
+crud('map-places', 'places');
+crud('trip-routes', 'tripRoutes');
 
 module.exports = router;

@@ -13,8 +13,11 @@ export default function BudgetCalculator({ initial = {} }) {
   const t = useMemo(() => {
     const nights = Math.max(n(v.days) - 1, 0)
     const rooms = n(v.rooms) || Math.ceil(n(v.travellers) / 2)
+    // Nights with a stay chosen in the planner use that stay's lowest room price; the rest use the rate typed here.
+    const chosen = (initial.stayPrices || []).slice(0, nights).filter((x) => x > 0)
+    const perRoom = chosen.reduce((s, x) => s + x, 0) + (nights - chosen.length) * n(v.nightly)
     const lines = [
-      ['Accommodation', nights * rooms * n(v.nightly), `${nights} night(s) × ${rooms} room(s)`],
+      ['Accommodation', perRoom * rooms, `${nights} night(s) × ${rooms} room(s)${chosen.length ? ` · ${chosen.length} night(s) priced from your chosen stays` : ''}`],
       ['Food', n(v.days) * n(v.travellers) * n(v.food), `${n(v.days)} day(s) × ${n(v.travellers)} traveller(s)`],
       ['Transport', n(v.km) * n(v.perKm), `${n(v.km)} km × ${money(n(v.perKm))}/km`],
       ['Activities & fees', n(v.travellers) * n(v.activities), `${n(v.travellers)} traveller(s)`],
@@ -23,7 +26,7 @@ export default function BudgetCalculator({ initial = {} }) {
     const sub = lines.reduce((s, l) => s + l[1], 0)
     const buffer = Math.round(sub * n(v.buffer) / 100)
     return { lines, sub, buffer, total: sub + buffer, perPerson: n(v.travellers) ? Math.round((sub + buffer) / n(v.travellers)) : 0 }
-  }, [v])
+  }, [v, initial.stayPrices])
 
   return (
     <section aria-labelledby="budget-h" className="rounded-xl border border-sand p-4">
@@ -33,7 +36,7 @@ export default function BudgetCalculator({ initial = {} }) {
         <Input label="Days" type="number" min="1" value={v.days} onChange={set('days')} />
         <Input label="Travellers" type="number" min="1" value={v.travellers} onChange={set('travellers')} />
         <Input label="Rooms (blank = 2 per room)" type="number" min="0" value={v.rooms} onChange={set('rooms')} />
-        <div><Input label="Room price per night (PKR)" type="number" min="0" value={v.nightly} onChange={set('nightly')} />
+        <div><Input label={initial.stayPrices?.some((x) => x > 0) ? 'Room price for nights without a chosen stay (PKR)' : 'Room price per night (PKR)'} type="number" min="0" value={v.nightly} onChange={set('nightly')} />
           {lodging?.avg && <button type="button" className="mt-1 text-xs text-secondary underline" onClick={() => setV({ ...v, nightly: lodging.avg })}>Use average listed price ({money(lodging.avg)}, {lodging.count} listings)</button>}</div>
         <Input label="Food per person per day (PKR)" type="number" min="0" value={v.food} onChange={set('food')} />
         <Input label="Driving distance (km)" type="number" min="0" value={v.km} onChange={set('km')} />

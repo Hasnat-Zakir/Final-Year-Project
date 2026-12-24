@@ -10,6 +10,8 @@ const mediaSchema = new Schema({
   width: Number,
   height: Number,
   alt: { type: String, trim: true, maxlength: 300, default: '' },
+  // Where the file lives, e.g. 'regions/hunza/attabad-lake' or 'culture/languages/burushaski'.
+  folder: { type: String, trim: true, lowercase: true, maxlength: 200, default: 'general', index: true },
   category: { type: String, trim: true, lowercase: true, maxlength: 40, default: 'general', index: true },
   uploadedBy: { type: Schema.Types.ObjectId, ref: 'User' },
 }, { timestamps: true });

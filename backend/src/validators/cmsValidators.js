@@ -15,7 +15,7 @@ exports.settings = { body: Joi.object({
   contact: Joi.object({ email: Joi.string().email().allow(''), phones: Joi.array().items(str(30)).max(5), address: str(300), mapLink: url, hours: str(200) }),
   social: Joi.object({ facebook: url, instagram: url, twitter: url, youtube: url, whatsapp: str(40) }),
   footer: Joi.object({ text: str(500), links: Joi.array().max(12).items(Joi.object({ label: Joi.string().trim().max(60).required(), path: link.required() })) }),
-  nav: Joi.array().max(12).items(Joi.object({ label: Joi.string().trim().max(40).required(), path: link.required(), order: Joi.number().integer().min(0).default(0), visible: Joi.boolean().default(true) })),
+  nav: Joi.array().max(12).items(Joi.object({ label: Joi.string().trim().max(40).required(), path: link.required(), order: Joi.number().integer().min(0).default(0), visible: Joi.boolean().default(true), group: Joi.string().trim().max(40).allow('').default('') })),
   seo: Joi.object({ title: str(70), description: str(200), keywords: str(200), ogImage: image }),
 }).min(1) };
 
@@ -38,7 +38,9 @@ exports.pageUpdate = { params: id, body: Joi.object({
 exports.pageSlug = { params: Joi.object({ slug: Joi.string().pattern(/^[a-z0-9-]+$/).required() }) };
 exports.pageList = { query: Joi.object({ page: Joi.number(), limit: Joi.number(), sort: Joi.string(), status: Joi.string().valid('draft', 'published') }) };
 
-exports.mediaMeta = { body: Joi.object({ alt: str(300), category: Joi.string().trim().lowercase().max(40) }) };
-exports.mediaUpdate = { params: id, body: Joi.object({ alt: str(300), category: Joi.string().trim().lowercase().max(40) }).min(1) };
-exports.mediaList = { query: Joi.object({ page: Joi.number(), limit: Joi.number(), category: Joi.string().max(40), q: Joi.string().max(80) }) };
+// Media folder: up to 5 lower-case segments such as regions/hunza/attabad-lake.
+const folder = Joi.string().trim().lowercase().pattern(/^[a-z0-9][a-z0-9-]{0,59}(\/[a-z0-9][a-z0-9-]{0,59}){0,4}$/).messages({ 'string.pattern.base': 'Folder may only use letters, numbers, - and /' });
+exports.mediaMeta = { body: Joi.object({ alt: str(300), category: Joi.string().trim().lowercase().max(40), folder }) };
+exports.mediaUpdate = { params: id, body: Joi.object({ alt: str(300), category: Joi.string().trim().lowercase().max(40), folder }).min(1) };
+exports.mediaList = { query: Joi.object({ page: Joi.number(), limit: Joi.number(), category: Joi.string().max(40), folder: Joi.string().max(200), q: Joi.string().max(80) }) };
 exports.mediaDelete = { params: id, query: Joi.object({ force: Joi.boolean() }) };

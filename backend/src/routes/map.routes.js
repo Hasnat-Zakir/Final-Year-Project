@@ -6,7 +6,7 @@ const svc = require('../services/mapService');
 const asyncHandler = require('../utils/asyncHandler');
 const { ok } = require('../utils/response');
 
-const typesOf = (q) => (q.types ? q.types.split(',') : ['destination', 'property']);
+const typesOf = (q) => (q.types ? [...new Set(q.types.split(','))] : ['destination', 'property', 'place']);
 const routeLimiter = rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, message: { success: false, message: 'Too many route requests, slow down.' } });
 
 router.get('/map/points', validate(v.points), asyncHandler(async (req, res) => ok(res, await svc.points({ types: typesOf(req.query), region: req.query.region }))));

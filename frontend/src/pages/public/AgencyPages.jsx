@@ -7,6 +7,7 @@ import Skeleton from '../../components/ui/Skeleton'
 import { AGENCY_SERVICES } from '../../constants/agency'
 import { PackageCard } from './PackagePages'
 import NotFound from './NotFound'
+import ArticleLayout, { Body } from '../../components/content/ArticleLayout'
 
 export const VerifiedBadge = () => <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-800">✓ Verified</span>
 
@@ -31,26 +32,29 @@ export function AgencyDetail() {
   if (error) return <NotFound />
   const c = a.contact || {}
   return (
-    <div className="container-page py-10">
-      <div className="flex flex-wrap items-center gap-4">
-        {a.logo && <img src={a.logo} alt="" className="h-20 w-20 rounded-xl border border-sand object-contain" />}
-        <div><h1 className="text-4xl text-primary">{a.name}</h1><div className="mt-1 flex items-center gap-2"><VerifiedBadge />{a.region && <span className="text-sm text-ink/70">{a.region.name}</span>}</div></div>
-      </div>
-      {a.summary && <p className="mt-4 max-w-2xl text-lg">{a.summary}</p>}
-      {a.services?.length > 0 && <ul className="mt-4 flex flex-wrap gap-2">{a.services.map((s) => <li key={s} className="rounded-full bg-sand px-3 py-1 text-sm">{label(s)}</li>)}</ul>}
-      {a.description && <div className="mt-6 max-w-3xl space-y-4 leading-relaxed" dangerouslySetInnerHTML={{ __html: a.description }} />}
-      <section className="mt-8"><h2 className="mb-2 text-2xl">Contact</h2>
-        <ul className="space-y-1 text-sm">
-          {a.address && <li>{a.address}</li>}
-          {c.phone && <li>Phone: <a className="text-secondary" href={`tel:${c.phone}`}>{c.phone}</a></li>}
-          {c.whatsapp && <li>WhatsApp: {c.whatsapp}</li>}
-          {c.email && <li>Email: <a className="text-secondary" href={`mailto:${c.email}`}>{c.email}</a></li>}
-          {c.website && <li><a className="text-secondary" href={c.website} target="_blank" rel="noopener noreferrer">Website</a></li>}
-        </ul></section>
-      <section className="mt-10"><h2 className="mb-4 text-2xl">Upcoming tours</h2>
-        {pkgs?.length ? <CardGrid>{pkgs.map((p) => <PackageCard key={p._id} p={p} />)}</CardGrid> : <p className="text-ink/60">No upcoming tours published yet.</p>}</section>
-      <Reviews targetType="agency" target={a._id} />
-      <p className="mt-8"><Link to="/agencies" className="text-secondary">← All agencies</Link></p>
-    </div>
+    <ArticleLayout
+      eyebrow={<span className="flex items-center gap-2"><VerifiedBadge />{a.region && <span className="text-ink/70">{a.region.name}</span>}</span>}
+      title={a.name} lead={a.summary}
+      chips={a.services?.length > 0 && <ul className="mt-4 flex flex-wrap gap-2">{a.services.map((s) => <li key={s} className="rounded-full bg-sand px-3 py-1 text-sm">{label(s)}</li>)}</ul>}
+      side={<>
+        {a.logo && <div className="card flex h-56 items-center justify-center bg-white p-6"><img src={a.logo} alt={a.name} className="max-h-full max-w-full object-contain" /></div>}
+        <div className="card p-4"><h2 className="mb-2 text-lg">Contact</h2>
+          <ul className="space-y-1 text-sm">
+            {a.address && <li>{a.address}</li>}
+            {c.phone && <li>Phone: <a className="text-secondary" href={`tel:${c.phone}`}>{c.phone}</a></li>}
+            {c.whatsapp && <li>WhatsApp: {c.whatsapp}</li>}
+            {c.email && <li>Email: <a className="text-secondary" href={`mailto:${c.email}`}>{c.email}</a></li>}
+            {c.website && <li><a className="text-secondary" href={c.website} target="_blank" rel="noopener noreferrer">Website</a></li>}
+          </ul></div>
+      </>}
+      below={<>
+        <section className="mt-8"><h2 className="mb-4 text-2xl">Upcoming tours</h2>
+          {pkgs?.length ? <CardGrid>{pkgs.map((p) => <PackageCard key={p._id} p={p} />)}</CardGrid> : <p className="text-ink/60">No upcoming tours published yet.</p>}</section>
+        <Reviews targetType="agency" target={a._id} />
+        <p className="mt-8"><Link to="/agencies" className="text-secondary">← All agencies</Link></p>
+      </>}
+    >
+      <Body html={a.description} />
+    </ArticleLayout>
   )
 }

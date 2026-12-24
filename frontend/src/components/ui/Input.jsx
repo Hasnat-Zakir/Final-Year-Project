@@ -1,5 +1,9 @@
+import { useId } from 'react'
+
 export default function Input({ label, error, id, className = '', ...props }) {
-  const inputId = id || props.name
+  const autoId = useId()
+  // Always link the label to its field (screen readers, and clicking the label focuses the input).
+  const inputId = id || props.name || autoId
   return (
     <div className={className}>
       {label && <label htmlFor={inputId} className="mb-1 block text-sm font-medium">{label}</label>}

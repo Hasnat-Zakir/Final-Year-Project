@@ -4,6 +4,7 @@ import ListPage from '../../components/content/ListPage'
 import ContentCard from '../../components/content/ContentCard'
 import Skeleton from '../../components/ui/Skeleton'
 import NotFound from '../public/NotFound'
+import ArticleLayout, { Body } from '../../components/content/ArticleLayout'
 import { Stars } from '../../components/engage/Reviews'
 
 const date = (d) => d && new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
@@ -25,16 +26,16 @@ export function BlogPost() {
   if (loading) return <div className="container-page py-10"><Skeleton className="h-10 w-1/3" /></div>
   if (error) return <NotFound />
   return (
-    <article>
-      {p.image && <img src={p.image} alt="" className="h-72 w-full object-cover sm:h-96" />}
-      <div className="container-page max-w-3xl py-10">
-        <p className="text-sm"><Link to="/blog" className="text-secondary">← Blog</Link></p>
-        <h1 className="mt-1 text-4xl text-primary">{p.title}</h1>
-        <p className="mt-1 text-sm text-ink/60">{p.authorName && `${p.authorName} · `}{date(p.publishedAt)}</p>
+    <ArticleLayout
+      eyebrow={<Link to="/blog" className="underline">← Blog</Link>}
+      title={p.title} images={[p.image]}
+      chips={<>
+        <p className="mt-2 text-sm text-ink/60">{p.authorName && `${p.authorName} · `}{date(p.publishedAt)}</p>
         {p.tags?.length > 0 && <ul className="mt-2 flex flex-wrap gap-2">{p.tags.map((t) => <li key={t} className="rounded-full bg-sand px-3 py-1 text-xs">{t}</li>)}</ul>}
-        <div className="mt-6 space-y-4 leading-relaxed" dangerouslySetInnerHTML={{ __html: p.body }} />
-      </div>
-    </article>
+      </>}
+    >
+      <Body html={p.body} />
+    </ArticleLayout>
   )
 }
 

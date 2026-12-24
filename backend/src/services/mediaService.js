@@ -23,33 +23,59 @@ async function optimise(buffer) {
   return { data, width: info.width, height: info.height };
 }
 
-const newName = () => `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.webp`;
+const slugify = require('../utils/slugify');
+const { replaceUrlEverywhere } = require('../utils/replaceUrlEverywhere');
 
-async function upload(file, { alt, category }, userId) {
+// Readable, unique file names: <what-it-shows>-<time><random>.webp (e.g. attabad-lake-lx3k2a9f.webp).
+const newName = (base) => `${(slugify(String(base || '').replace(/\.[^.]+$/, '')) || 'image').slice(0, 50)}-${Date.now().toString(36)}${crypto.randomBytes(2).toString('hex')}.webp`;
+const cleanFolder = (f) => (f || 'general').split('/').map((x) => slugify(x).slice(0, 60)).filter(Boolean).slice(0, 5).join('/') || 'general';
+
+async function upload(file, { alt, category, folder }, userId) {
   if (!file) throw ApiError.badRequest('No file uploaded');
   const { data, width, height } = await optimise(file.buffer);
   const storage = getStorage();
-  const { url, key } = await storage.save(data, newName());
+  const dir = cleanFolder(folder);
+  const { url, key } = await storage.save(data, newName(dir.split('/').pop() === 'general' ? file.originalname : dir.split('/').pop()), dir);
   return repo.create({ url, key, storage: storage.name, filename: file.originalname.slice(0, 120), mimeType: 'image/webp',
-    size: data.length, width, height, alt, category, uploadedBy: userId });
+    size: data.length, width, height, alt, folder: dir, category: category || dir.split('/')[0], uploadedBy: userId });
 }
 
 async function list(query) {
   const p = parsePagination(query, { maxLimit: 60 });
   const filter = {};
   if (query.category) filter.category = query.category;
+  if (query.folder) filter.folder = new RegExp(`^${esc(query.folder)}(/|$)`); // a folder and everything inside it
   if (query.q) filter.$text = { $search: query.q };
   const { items, total } = await repo.list({ filter, ...p });
   return { items, meta: buildMeta(total, p) };
 }
 
-async function update(id, patch) {
-  const m = await repo.update(id, patch);
+// Alt text / category, and optionally move the file to another folder (every page using it is updated).
+async function update(id, { folder, ...patch }) {
+  if (folder !== undefined) {
+    const cur = await repo.findById(id);
+    if (!cur) throw ApiError.notFound('Media not found');
+    const dir = cleanFolder(folder);
+    if (dir !== cur.folder) await moveToFolder(cur, dir);
+  }
+  const m = Object.keys(patch).length ? await repo.update(id, patch) : await repo.findById(id);
   if (!m) throw ApiError.notFound('Media not found');
   return m;
 }
 
-const esc = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+async function moveToFolder(m, dir) {
+  const storage = getStorage();
+  if (m.storage !== 'local' || typeof storage.move !== 'function') { m.folder = dir; await m.save(); return m; } // cloud files keep their URL
+  const oldUrl = m.url;
+  const { url, key } = await storage.move(m.key, dir);
+  Object.assign(m, { url, key, folder: dir, category: dir.split('/')[0] });
+  await m.save();
+  await repointReferences(oldUrl, url);
+  await replaceUrlEverywhere(oldUrl, url);
+  return m;
+}
+
+function esc(s) { return s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'); }
 
 async function isInUse(url) {
   const re = new RegExp(esc(url));
@@ -82,12 +108,13 @@ async function replaceFile(id, file) {
   if (!file) throw ApiError.badRequest('No file uploaded');
   const { data, width, height } = await optimise(file.buffer);
   const storage = getStorage();
-  const { url, key } = await storage.save(data, newName());
+  const { url, key } = await storage.save(data, newName(m.folder && m.folder !== 'general' ? m.folder.split('/').pop() : file.originalname), m.storage === 'local' ? (m.folder || 'general') : m.folder);
   const oldUrl = m.url;
   const oldKey = m.key;
   Object.assign(m, { url, key, size: data.length, width, height });
   await m.save();
   await repointReferences(oldUrl, url);
+  await replaceUrlEverywhere(oldUrl, url); // content, listings and packages too
   await storage.remove(oldKey).catch(() => {});
   return m;
 }
@@ -100,4 +127,10 @@ async function remove(id, { force = false } = {}) {
   await repo.remove(id);
 }
 
-module.exports = { upload, list, update, replaceFile, remove, categories: () => repo.categories() };
+// Every folder in use, with how many images it holds (for the folder filter).
+async function folders() {
+  const rows = await require('../models/Media').aggregate([{ $group: { _id: '$folder', count: { $sum: 1 } } }, { $sort: { _id: 1 } }]);
+  return rows.map((r) => ({ folder: r._id || 'general', count: r.count }));
+}
+
+module.exports = { upload, list, update, replaceFile, remove, folders, moveToFolder, cleanFolder, categories: () => repo.categories() };

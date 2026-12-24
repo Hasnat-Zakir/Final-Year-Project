@@ -10,7 +10,33 @@ const flags = [
   { name: 'needsReview', type: 'checkbox', label: 'Needs editor review (content not yet verified)' },
 ]
 
+export const PLACE_KINDS = [
+  ['hotel', 'Hotel'], ['resort', 'Resort'], ['guesthouse', 'Guesthouse'], ['campsite', 'Campsite'], ['hiking', 'Hiking / trekking area'],
+  ['natural_area', 'Natural area'], ['viewpoint', 'Viewpoint'], ['lake', 'Lake'], ['glacier', 'Glacier'], ['restaurant', 'Restaurant / cafe'],
+  ['market', 'Market / shopping'], ['mosque', 'Mosque / religious site'], ['hospital', 'Hospital / clinic'], ['fuel', 'Fuel station'],
+  ['atm', 'ATM / bank'], ['transport', 'Bus / transport stop'], ['attraction', 'Attraction'], ['other', 'Other'],
+].map(([value, label]) => ({ value, label }))
+
+export const INTERESTS = ['lakes', 'heritage', 'culture', 'trekking', 'nature', 'adventure', 'family', 'photography']
+  .map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))
+
 export const CONTENT = {
+  tripRoutes: {
+    title: 'Trip routes', singular: 'trip route', endpoint: '/trip-routes', nameKey: 'name',
+    filters: [{ key: 'tag', label: 'All interests', options: INTERESTS }],
+    columns: [{ key: 'days', render: (r) => `${r.days?.length || 0} days · ${(r.days || []).reduce((s, d) => s + (d.km || 0), 0)} km` }, { key: 'startPoint', render: (r) => `from ${r.startPoint}` }],
+    fields: [
+      { name: 'name', type: 'text', label: 'Route name', required: true },
+      { name: 'summary', type: 'text', label: 'Short summary (shown to travellers)' },
+      { name: 'startPoint', type: 'text', label: 'Starts from (e.g. Gilgit or Skardu)' },
+      { name: 'bestMonths', type: 'text', label: 'Best months (e.g. May – October)' },
+      { name: 'interests', type: 'multiselect', label: 'Good for (used to match what travellers like)', options: INTERESTS },
+      { name: 'days', type: 'routeDays', label: 'Day by day (the last day has no hotel night)' },
+      { name: 'images', type: 'images', label: 'Photos (optional - otherwise photos of its destinations are used)' },
+      { name: 'order', type: 'number', label: 'Display order' },
+      ...flags,
+    ],
+  },
   regions: {
     title: 'Regions', singular: 'region', endpoint: '/regions', nameKey: 'name',
     fields: [
@@ -27,6 +53,7 @@ export const CONTENT = {
   },
   destinations: {
     title: 'Destinations', singular: 'destination', endpoint: '/destinations', nameKey: 'name',
+    groupBy: { field: 'region', from: '/regions/manage', title: 'Places by region', hint: 'Each region has an empty slot - click it to add a new place there (the region is filled in for you).', add: (n) => `Add a place in ${n}` },
     filters: [
       { key: 'category', label: 'All types', options: DEST_CATEGORIES },
       { key: 'region', label: 'All regions', optionsFrom: '/regions/manage', valueKey: 'slug', labelKey: 'name' },
@@ -53,12 +80,13 @@ export const CONTENT = {
     fields: [
       { name: 'name', type: 'text', label: 'Name', required: true },
       { name: 'description', type: 'textarea', label: 'Description' },
-      { name: 'image', type: 'image', label: 'Image' },
+      { name: 'images', type: 'images', label: 'Pictures (first is the cover; all of them play as a slideshow)' },
       { name: 'order', type: 'number', label: 'Display order' },
     ],
   },
   articles: {
     title: 'Cultural content', singular: 'article', endpoint: '/culture/articles', nameKey: 'title',
+    groupBy: { field: 'category', from: '/culture/categories/manage', title: 'Content by category', hint: 'Languages, dresses, food, festivals... each has an empty slot for adding your own entries.', add: (n) => `Add to ${n}` },
     filters: [{ key: 'category', label: 'All categories', optionsFrom: '/culture/categories/manage', valueKey: 'slug', labelKey: 'name' }],
     columns: [{ key: 'category', render: (r) => r.category?.name }],
     fields: [
@@ -106,6 +134,27 @@ export const CONTENT = {
       { name: 'rating', type: 'number', label: 'Rating (1-5, optional)', optional: true },
       { name: 'image', type: 'image', label: 'Photo (with permission)' },
       { name: 'order', type: 'number', label: 'Display order' },
+    ],
+  },
+  places: {
+    title: 'Map places', singular: 'map place', endpoint: '/map-places', nameKey: 'name',
+    groupBy: { field: 'region', from: '/regions/manage', title: 'Map places by region', hint: 'Anything you want on the public map: hotels, resorts, hiking areas, natural areas, campsites, services... Click a slot to add one in that region.', add: (n) => `Add a map place in ${n}` },
+    filters: [
+      { key: 'category', label: 'All types', options: PLACE_KINDS },
+      { key: 'region', label: 'All regions', optionsFrom: '/regions/manage', valueKey: 'slug', labelKey: 'name' },
+    ],
+    columns: [{ key: 'kind', render: (r) => PLACE_KINDS.find((k) => k.value === r.kind)?.label }, { key: 'region', render: (r) => r.region?.name }],
+    fields: [
+      { name: 'name', type: 'text', label: 'Name', required: true },
+      { name: 'kind', type: 'select', label: 'Type (sets the icon on the map)', options: PLACE_KINDS, required: true },
+      { name: 'region', type: 'refselect', label: 'Region', from: '/regions/manage', required: true },
+      { name: 'coords', type: 'coords', label: 'Location on the map', required: true },
+      { name: 'summary', type: 'text', label: 'Short summary (shown in the map popup)' },
+      { name: 'description', type: 'html', label: 'Description (HTML, shown on its own page)' },
+      { name: 'images', type: 'images', label: 'Photos (first is the cover)' },
+      { name: 'phone', type: 'text', label: 'Phone (optional)' },
+      { name: 'website', type: 'text', label: 'Website or booking link (optional)' },
+      { name: 'featured', type: 'checkbox', label: 'Featured' },
     ],
   },
   emergency: {

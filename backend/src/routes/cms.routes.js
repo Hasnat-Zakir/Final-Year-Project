@@ -31,6 +31,7 @@ router.delete('/pages/:id', ...staff, validate(v.idOnly), c.removePage);
 const mediaStaff = [authenticate, can('media:manage')];
 router.get('/media', ...mediaStaff, validate(v.mediaList), c.listMedia);
 router.get('/media/categories', ...mediaStaff, c.mediaCategories);
+router.get('/media/folders', ...mediaStaff, c.mediaFolders);
 router.post('/media', ...mediaStaff, upload, validate(v.mediaMeta), c.uploadMedia);
 router.put('/media/:id/file', ...mediaStaff, upload, validate(v.idOnly), c.replaceMedia);
 router.patch('/media/:id', ...mediaStaff, validate(v.mediaUpdate), c.updateMedia);

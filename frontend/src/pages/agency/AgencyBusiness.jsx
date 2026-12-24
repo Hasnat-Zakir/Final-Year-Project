@@ -96,7 +96,7 @@ export default function AgencyBusiness() {
         </div>
       )}
       <div className="card p-4">
-        <ResourceForm fields={AGENCY_FIELDS} values={form} setValues={(fn) => setValues(typeof fn === 'function' ? fn(form) : fn)} errors={errors} onSubmit={save} submitting={saving} submitLabel={missing ? 'Create agency' : 'Save profile'} />
+        <ResourceForm resource="agency" fields={AGENCY_FIELDS} values={form} setValues={(fn) => setValues(typeof fn === 'function' ? fn(form) : fn)} errors={errors} onSubmit={save} submitting={saving} submitLabel={missing ? 'Create agency' : 'Save profile'} />
       </div>
       {!missing && <Documents agency={data} onChange={reload} />}
     </div>

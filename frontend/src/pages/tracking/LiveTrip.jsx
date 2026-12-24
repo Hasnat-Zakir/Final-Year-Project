@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
+import { CircleMarker, MapContainer, Popup, useMap } from 'react-leaflet'
+import BaseTiles from '../../components/map/BaseTiles'
 import client from '../../api/client'
 import Button from '../../components/ui/Button'
 import { useToast } from '../../components/ui/Toast'
@@ -85,7 +86,7 @@ export default function LiveTrip({ mode }) {
         </section>)}
 
       <MapContainer center={[35.9, 74.8]} zoom={7} style={{ height: '55vh' }} className="z-0 rounded-xl border border-sand">
-        <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <BaseTiles />
         {pts.map((p) => (
           <CircleMarker key={p.userId} center={[p.lat, p.lng]} radius={9} pathOptions={{ color: '#fff', weight: 2, fillColor: COLOR[p.kind], fillOpacity: 1 }}>
             <Popup><strong>{p.name}</strong><br />{p.kind === 'leader' ? 'Trip leader' : 'Traveller'} · {ago(p.at)}</Popup>

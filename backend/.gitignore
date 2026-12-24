@@ -4,3 +4,5 @@ uploads/*
 !uploads/.gitkeep
 private/
 private/
+.env.*
+!.env.example

@@ -2,7 +2,7 @@ const Joi = require('joi');
 
 const lat = Joi.number().min(34.3).max(37.2); // Gilgit-Baltistan bounds (same as content validators)
 const lng = Joi.number().min(72.3).max(77.9);
-const types = Joi.string().valid('destination', 'property', 'destination,property', 'property,destination');
+const types = Joi.string().pattern(/^(destination|property|place)(,(destination|property|place)){0,2}$/);
 
 exports.points = { query: Joi.object({ types, region: Joi.string().hex().length(24) }) };
 exports.nearby = { query: Joi.object({ lat: lat.required(), lng: lng.required(), radiusKm: Joi.number().min(1).max(200).default(50), types, limit: Joi.number().integer().min(1).max(50).default(20) }) };

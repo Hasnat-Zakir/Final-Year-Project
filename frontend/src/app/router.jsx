@@ -21,9 +21,13 @@ const PagesPage = lazy(() => import('../pages/admin/PagesPage'))
 const MediaPage = lazy(() => import('../pages/admin/MediaPage'))
 const CmsPage = lazy(() => import('../pages/public/CmsPage'))
 const ContentManager = lazy(() => import('../pages/admin/ContentManager'))
+const MapManager = lazy(() => import('../pages/admin/MapManager'))
+const TripPlanningAdmin = lazy(() => import('../pages/admin/TripPlanningAdmin'))
+const BudgetPlanner = lazy(() => import('../pages/public/BudgetPlanner'))
 const ExplorePage = lazy(() => import('../pages/public/ExplorePage'))
 const RegionPage = lazy(() => import('../pages/public/RegionPage'))
 const DestinationPage = lazy(() => import('../pages/public/DestinationPage'))
+const PlacePage = lazy(() => import('../pages/public/PlacePage'))
 const CultureHome = lazy(() => import('../pages/public/CulturePages').then((m) => ({ default: m.CultureHome })))
 const CultureCategory = lazy(() => import('../pages/public/CulturePages').then((m) => ({ default: m.CultureCategory })))
 const CultureArticle = lazy(() => import('../pages/public/CulturePages').then((m) => ({ default: m.CultureArticle })))
@@ -73,6 +77,8 @@ const links = {
     { to: '/admin/homepage', label: 'Homepage builder', perm: 'content:manage' },
     { to: '/admin/pages', label: 'Pages', perm: 'content:manage' },
     { to: '/admin/regions', label: 'Regions', perm: 'content:manage' },
+    { to: '/admin/map', label: 'Map', perm: 'content:manage' },
+    { to: '/admin/trip-planning', label: 'Trip planning', perm: 'content:manage' },
     { to: '/admin/destinations', label: 'Destinations', perm: 'content:manage' },
     { to: '/admin/culture-categories', label: 'Culture categories', perm: 'content:manage' },
     { to: '/admin/culture', label: 'Cultural content', perm: 'content:manage' },
@@ -81,6 +87,7 @@ const links = {
     { to: '/admin/blog', label: 'Blog', perm: 'content:manage' },
     { to: '/admin/faqs', label: 'FAQs', perm: 'content:manage' },
     { to: '/admin/testimonials', label: 'Testimonials', perm: 'content:manage' },
+    { to: '/admin/map-places', label: 'Map places', perm: 'content:manage' },
     { to: '/admin/emergency', label: 'Emergency contacts', perm: 'content:manage' },
     { to: '/admin/agencies', label: 'Agency verification', perm: 'agency:moderate' },
     { to: '/admin/tracking', label: 'Live trips', perm: 'tracking:view:any' },
@@ -139,6 +146,9 @@ const dash = (path, role, title, blurb) => (
           <Route path="faqs" element={<ContentManager resource="faqs" />} />
           <Route path="testimonials" element={<ContentManager resource="testimonials" />} />
           <Route path="emergency" element={<ContentManager resource="emergency" />} />
+          <Route path="map-places" element={<ContentManager resource="places" />} />
+          <Route path="map" element={<MapManager />} />
+          <Route path="trip-planning" element={<TripPlanningAdmin />} />
         </Route>
         <Route element={<RoleRoute perm="payment:verify:any" />}><Route path="payments" element={<PaymentReview scope="admin" />} /></Route>
         <Route element={<RoleRoute perm="tracking:view:any" />}><Route path="tracking" element={<AdminTracking />} /><Route path="trips/:tripId" element={<LiveTrip mode="staff" />} /></Route>
@@ -161,6 +171,7 @@ export default function AppRouter() {
           <Route path="p/:slug" element={<CmsPage />} />
           <Route path="explore" element={<ExplorePage />} />
           <Route path="map" element={<MapPage />} />
+          <Route path="plan-trip" element={<BudgetPlanner />} />
           <Route path="blog" element={<BlogList />} />
           <Route path="blog/:slug" element={<BlogPost />} />
           <Route path="faq" element={<FaqPage />} />
@@ -169,6 +180,7 @@ export default function AppRouter() {
           <Route path="budget-calculator" element={<BudgetPage />} />
           <Route path="regions/:slug" element={<RegionPage />} />
           <Route path="destinations/:slug" element={<DestinationPage />} />
+          <Route path="places/:slug" element={<PlacePage />} />
           <Route path="culture" element={<CultureHome />} />
           <Route path="culture/:category" element={<CultureCategory />} />
           <Route path="culture/:category/:slug" element={<CultureArticle />} />

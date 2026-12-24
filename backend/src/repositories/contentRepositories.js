@@ -7,6 +7,8 @@ const BlogPost = require('../models/BlogPost');
 const Faq = require('../models/Faq');
 const Testimonial = require('../models/Testimonial');
 const EmergencyContact = require('../models/EmergencyContact');
+const MapPlace = require('../models/MapPlace');
+const TripRoute = require('../models/TripRoute');
 
 // Repository with slug lookup and populate/select-aware listing.
 const contentRepository = (Model) => ({
@@ -44,4 +46,6 @@ module.exports = {
   faqs: contentRepository(Faq),
   testimonials: contentRepository(Testimonial),
   emergency: contentRepository(EmergencyContact),
+  places: contentRepository(MapPlace),
+  tripRoutes: contentRepository(TripRoute),
 };

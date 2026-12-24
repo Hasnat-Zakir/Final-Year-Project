@@ -29,7 +29,7 @@ function MethodCard({ m, onSaved }) {
       </div>
       <div><label className="mb-1 block text-sm font-medium">Instructions shown to tourists</label>
         <textarea rows={2} value={v.instructions} onChange={set('instructions')} className="w-full rounded-lg border border-sand bg-white px-3 py-2 text-sm" /></div>
-      <ImagePicker label="QR code (optional)" value={v.qrImage} onChange={(url) => setV({ ...v, qrImage: url })} />
+      <ImagePicker label="QR code (optional)" value={v.qrImage} onChange={(url) => setV({ ...v, qrImage: url })} folder="payment-methods" />
       <Button type="submit" loading={busy}>Save</Button>
     </form>
   )

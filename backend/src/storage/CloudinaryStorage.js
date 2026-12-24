@@ -26,8 +26,8 @@ module.exports = class CloudinaryStorage {
     if (!res.ok) throw new Error(data.error?.message || 'Cloudinary error');
     return data;
   }
-  async save(buffer, name) {
-    const data = await this.call('upload', { public_id: name.replace(/\.[^.]+$/, ''), folder: 'gb-tourism' }, { buffer, name, type: 'image/webp' });
+  async save(buffer, name, folder = '') {
+    const data = await this.call('upload', { public_id: name.replace(/\.[^.]+$/, ''), folder: folder ? `gb-tourism/${folder}` : 'gb-tourism' }, { buffer, name, type: 'image/webp' });
     return { url: data.secure_url, key: data.public_id };
   }
   async remove(key) { await this.call('destroy', { public_id: key }); }

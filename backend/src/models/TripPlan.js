@@ -10,6 +10,7 @@ const schema = new Schema({
   days: [{
     title: { type: String, trim: true, maxlength: 100, default: '' },
     stops: [{ destination: { type: Schema.Types.ObjectId, ref: 'Destination', required: true }, note: { type: String, trim: true, maxlength: 300, default: '' }, _id: false }],
+    stay: { type: Schema.Types.ObjectId, ref: 'Property', default: null }, // where the traveller sleeps that night
     _id: false,
   }],
 }, { timestamps: true });

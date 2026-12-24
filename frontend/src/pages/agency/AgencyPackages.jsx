@@ -60,7 +60,7 @@ export default function AgencyPackages() {
         </div>
       ))}
       <Modal open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? 'Edit package' : 'New package'} wide>
-        {edit && <ResourceForm fields={FIELDS} values={edit.values} setValues={(fn) => setEdit((c) => ({ ...c, values: typeof fn === 'function' ? fn(c.values) : fn }))} errors={errors} onSubmit={save} submitting={saving} />}
+        {edit && <ResourceForm resource="tours" fields={FIELDS} values={edit.values} setValues={(fn) => setEdit((c) => ({ ...c, values: typeof fn === 'function' ? fn(c.values) : fn }))} errors={errors} onSubmit={save} submitting={saving} />}
       </Modal>
     </div>
   )

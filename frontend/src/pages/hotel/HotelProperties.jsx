@@ -36,7 +36,7 @@ function RoomsModal({ property, onClose, onChanged }) {
     <Modal open onClose={onClose} title={`Rooms · ${property.name}`} wide>
       {edit ? (
         <>
-          <ResourceForm fields={ROOM_FIELDS} values={edit.values} setValues={(fn) => setEdit((c) => ({ ...c, values: typeof fn === 'function' ? fn(c.values) : fn }))} errors={errors} onSubmit={save} submitting={saving} />
+          <ResourceForm resource="rooms" fields={ROOM_FIELDS} values={edit.values} setValues={(fn) => setEdit((c) => ({ ...c, values: typeof fn === 'function' ? fn(c.values) : fn }))} errors={errors} onSubmit={save} submitting={saving} />
           <button className="mt-3 text-sm text-secondary" onClick={() => setEdit(null)}>← Back to rooms</button>
         </>
       ) : (
@@ -101,7 +101,7 @@ export default function HotelProperties() {
         </div>
       ))}
       <Modal open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? 'Edit property' : 'New property'} wide>
-        {edit && <ResourceForm fields={PROPERTY_FIELDS} values={edit.values} setValues={(fn) => setEdit((c) => ({ ...c, values: typeof fn === 'function' ? fn(c.values) : fn }))} errors={errors} onSubmit={save} submitting={saving} />}
+        {edit && <ResourceForm resource="stays" fields={PROPERTY_FIELDS} values={edit.values} setValues={(fn) => setEdit((c) => ({ ...c, values: typeof fn === 'function' ? fn(c.values) : fn }))} errors={errors} onSubmit={save} submitting={saving} />}
       </Modal>
       {rooms && <RoomsModal property={rooms} onClose={() => setRooms(null)} onChanged={reload} />}
     </div>

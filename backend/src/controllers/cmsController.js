@@ -23,6 +23,7 @@ exports.updatePage = asyncHandler(async (req, res) => ok(res, await pages.update
 exports.removePage = asyncHandler(async (req, res) => { await pages.remove(req.params.id); noContent(res); });
 
 exports.listMedia = asyncHandler(async (req, res) => { const { items, meta } = await media.list(req.query); ok(res, items, meta); });
+exports.mediaFolders = asyncHandler(async (req, res) => ok(res, await media.folders()));
 exports.mediaCategories = asyncHandler(async (req, res) => ok(res, await media.categories()));
 exports.uploadMedia = asyncHandler(async (req, res) => created(res, await media.upload(req.file, req.body, req.user._id)));
 exports.replaceMedia = asyncHandler(async (req, res) => ok(res, await media.replaceFile(req.params.id, req.file)));

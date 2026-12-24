@@ -13,6 +13,7 @@ import Reviews from '../../components/engage/Reviews'
 import { useToast } from '../../components/ui/Toast'
 import { FACILITIES, PROPERTY_TYPES, money, niceLabel } from '../../constants/accommodation'
 import NotFound from './NotFound'
+import ArticleLayout, { Body } from '../../components/content/ArticleLayout'
 
 export function StayList() {
   const { data: regions } = useFetch('/regions', { limit: 50 })
@@ -110,30 +111,28 @@ export function StayDetail() {
   if (error) return <NotFound />
   const c = p.contact || {}
   return (
-    <div>
-      {p.images?.[0] && <img src={p.images[0]} alt={p.name} className="h-72 w-full object-cover sm:h-96" />}
-      <div className="container-page py-10">
-        <p className="text-sm text-secondary">{niceLabel(p.type)} · <Link to={`/regions/${p.region.slug}`} className="underline">{p.region.name}</Link></p>
-        <h1 className="mt-1 text-4xl text-primary">{p.name}</h1>
-        {p.address && <p className="mt-1 text-ink/70">{p.address}</p>}
-        {p.summary && <p className="mt-3 max-w-2xl text-lg">{p.summary}</p>}
+    <ArticleLayout
+      eyebrow={<>{niceLabel(p.type)} · <Link to={`/regions/${p.region.slug}`} className="underline">{p.region.name}</Link></>}
+      title={p.name} lead={p.summary} images={p.images}
+      chips={<>
+        {p.address && <p className="mt-2 text-ink/70">{p.address}</p>}
         {p.facilities?.length > 0 && <ul className="mt-4 flex flex-wrap gap-2">{p.facilities.map((f) => <li key={f} className="rounded-full bg-sand px-3 py-1 text-sm">{niceLabel(f)}</li>)}</ul>}
-        {p.description && <div className="mt-6 max-w-3xl space-y-4 leading-relaxed" dangerouslySetInnerHTML={{ __html: p.description }} />}
-        {p.images?.length > 1 && <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{p.images.slice(1).map((s) => <img key={s} src={s} alt="" loading="lazy" className="h-32 w-full rounded-lg object-cover" />)}</div>}
-        <BookingPanel property={p} />
-        <section className="mt-10 grid gap-6 lg:grid-cols-2">
-          <div><h2 className="mb-3 text-2xl">Contact</h2>
-            <ul className="space-y-1 text-sm">
-              {c.phone && <li>Phone: <a className="text-secondary" href={`tel:${c.phone}`}>{c.phone}</a></li>}
-              {c.whatsapp && <li>WhatsApp: {c.whatsapp}</li>}
-              {c.email && <li>Email: <a className="text-secondary" href={`mailto:${c.email}`}>{c.email}</a></li>}
-              {c.website && <li><a className="text-secondary" href={c.website} target="_blank" rel="noopener noreferrer">Website</a></li>}
-              {!c.phone && !c.email && !c.whatsapp && !c.website && <li className="text-ink/60">No contact details listed.</li>}
-            </ul></div>
-          <div><MiniMap lat={p.lat} lng={p.lng} label={p.name} height={240} /><Link className="mt-2 inline-block text-sm text-secondary underline" to={`/map?to=${p.lat},${p.lng},${encodeURIComponent(p.name)}`}>Plan a route here</Link></div>
-        </section>
-        <Reviews targetType="property" target={p._id} />
-      </div>
-    </div>
+      </>}
+      side={<>
+        <MiniMap lat={p.lat} lng={p.lng} label={p.name} height={200} />
+        <Link className="inline-block text-sm text-secondary underline" to={`/map?to=${p.lat},${p.lng},${encodeURIComponent(p.name)}`}>Plan a route here</Link>
+        <div className="card p-4"><h2 className="mb-2 text-lg">Contact</h2>
+          <ul className="space-y-1 text-sm">
+            {c.phone && <li>Phone: <a className="text-secondary" href={`tel:${c.phone}`}>{c.phone}</a></li>}
+            {c.whatsapp && <li>WhatsApp: {c.whatsapp}</li>}
+            {c.email && <li>Email: <a className="text-secondary" href={`mailto:${c.email}`}>{c.email}</a></li>}
+            {c.website && <li><a className="text-secondary" href={c.website} target="_blank" rel="noopener noreferrer">Website</a></li>}
+            {!c.phone && !c.email && !c.whatsapp && !c.website && <li className="text-ink/60">No contact details listed.</li>}
+          </ul></div>
+      </>}
+      below={<><BookingPanel property={p} /><Reviews targetType="property" target={p._id} /></>}
+    >
+      <Body html={p.description} />
+    </ArticleLayout>
   )
 }

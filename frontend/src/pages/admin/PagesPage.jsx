@@ -58,7 +58,7 @@ export default function PagesPage() {
             <div><label className="mb-1 block text-sm font-medium">Content (HTML)</label>
               <textarea rows={12} value={edit.body} onChange={(e) => setEdit({ ...edit, body: e.target.value })} className="w-full rounded-lg border border-sand px-3 py-2 font-mono text-sm" /></div>
             <div className="flex flex-wrap items-end gap-3">
-              <ImagePicker label="Insert image" value={img} onChange={(url) => { if (url) { setEdit({ ...edit, body: `${edit.body}\n<img src="${url}" alt="" />` }); setImg('') } }} />
+              <ImagePicker label="Insert image" value={img} onChange={(url) => { if (url) { setEdit({ ...edit, body: `${edit.body}\n<img src="${url}" alt="" />` }); setImg('') } }} folder={`pages/${edit.slug || 'new-page'}`} />
               <select aria-label="Status" value={edit.status} onChange={(e) => setEdit({ ...edit, status: e.target.value })} className="rounded-lg border border-sand bg-white px-3 py-2 text-sm">
                 <option value="draft">Draft</option><option value="published">Published</option></select>
               <Button type="submit" loading={saving}>Save page</Button>

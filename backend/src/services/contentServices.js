@@ -12,6 +12,7 @@ const regions = createContentService({
   listSelect: '-description',
   async beforeDelete(id) {
     if (await repos.destinations.exists({ region: id })) throw ApiError.conflict('Region has destinations. Move or delete them first.');
+    if (await repos.places.exists({ region: id })) throw ApiError.conflict('Region has map places. Move or delete them first.');
   },
 });
 
@@ -61,4 +62,22 @@ const faqs = createContentService({
 const testimonials = createContentService({ repo: repos.testimonials, label: 'Testimonial', defaultSort: 'order -publishedAt' });
 const emergency = createContentService({ repo: repos.emergency, label: 'Emergency contact', defaultSort: 'order name' });
 
-module.exports = { regions, destinations, categories, articles, blog, faqs, testimonials, emergency };
+const places = createContentService({
+  repo: repos.places, label: 'Map place', defaultSort: 'name',
+  listPopulate: { path: 'region', select: 'name slug' }, detailPopulate: { path: 'region', select: 'name slug' },
+  async buildFilter(q) {
+    const f = {};
+    await withRef(f, 'region', repos.regions, q.region);
+    if (q.category) f.kind = q.category; // the admin "type" filter reuses the generic category query
+    return f;
+  },
+});
+
+// Ready-made itineraries priced by the budget planner.
+const ROUTE_POP = { path: 'days.destinations', select: 'name slug images region location category' };
+const tripRoutes = createContentService({
+  repo: repos.tripRoutes, label: 'Trip route', defaultSort: 'order name', listPopulate: ROUTE_POP, detailPopulate: ROUTE_POP,
+  async buildFilter(q) { return q.tag ? { interests: q.tag } : {}; },
+});
+
+module.exports = { regions, destinations, categories, articles, blog, faqs, testimonials, emergency, places, tripRoutes };

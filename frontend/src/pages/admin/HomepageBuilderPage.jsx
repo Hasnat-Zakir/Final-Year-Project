@@ -13,7 +13,7 @@ const TYPES = {
 }
 const emptyCta = { label: '', link: '' }
 const DEFAULT_CONFIG = {
-  hero: { images: [], cta: emptyCta, secondaryCta: emptyCta, align: 'left' }, text: { body: '', align: 'left' },
+  hero: { images: [], cta: emptyCta, secondaryCta: emptyCta, tertiaryCta: emptyCta, align: 'left' }, text: { body: '', align: 'left' },
   banner: { image: '', text: '', cta: emptyCta }, cards: { columns: 3, items: [] }, content: { source: 'destinations', category: '', featuredOnly: true, limit: 6, cta: emptyCta }, cta: { text: '', button: emptyCta },
 }
 
@@ -27,21 +27,31 @@ const Align = ({ value, onChange }) => (
     <select value={value || 'left'} onChange={(e) => onChange(e.target.value)} className="rounded-lg border border-sand bg-white px-3 py-2 text-sm"><option value="left">Left</option><option value="center">Centre</option></select></div>
 )
 
+const Eyebrow = ({ config, up }) => (
+  <Input label="Small gold label above the title (optional, e.g. MUST-SEE PLACES)" value={config.eyebrow || ''} onChange={(e) => up({ eyebrow: e.target.value })} />
+)
+
 function ConfigFields({ type, config, set }) {
   const up = (patch) => set({ ...config, ...patch })
+  return <>{type !== 'banner' && <Eyebrow config={config} up={up} />}<TypeFields type={type} config={config} up={up} /></>
+}
+
+function TypeFields({ type, config, up }) {
   if (type === 'hero') return (<>
     <div><p className="mb-2 text-sm font-medium">Background images (slideshow if more than one)</p>
       <ListEditor items={(config.images || []).map((url) => ({ url }))} onChange={(l) => up({ images: l.map((x) => x.url) })} max={8} addLabel="Add image" blank={() => ({ url: '' })}
-        render={(it, u) => <ImagePicker value={it.url} onChange={(url) => u({ url })} />} /></div>
+        render={(it, u) => <ImagePicker value={it.url} onChange={(url) => u({ url })} folder="homepage" />} /></div>
+    <Input label="Word(s) of the heading to show in gold italics (optional, must match the heading exactly)" value={config.highlight || ''} onChange={(e) => up({ highlight: e.target.value })} />
     <CtaFields label="Primary button" value={config.cta} onChange={(cta) => up({ cta })} />
     <CtaFields label="Secondary button" value={config.secondaryCta} onChange={(secondaryCta) => up({ secondaryCta })} />
+    <CtaFields label="Third button" value={config.tertiaryCta} onChange={(tertiaryCta) => up({ tertiaryCta })} />
     <Align value={config.align} onChange={(align) => up({ align })} /></>)
   if (type === 'text') return (<>
     <div><label className="mb-1 block text-sm font-medium">Text</label>
       <textarea rows={6} value={config.body || ''} onChange={(e) => up({ body: e.target.value })} className="w-full rounded-lg border border-sand px-3 py-2 text-sm" /></div>
     <Align value={config.align} onChange={(align) => up({ align })} /></>)
   if (type === 'banner') return (<>
-    <ImagePicker label="Background image" value={config.image} onChange={(image) => up({ image })} />
+    <ImagePicker label="Background image" value={config.image} onChange={(image) => up({ image })} folder="homepage" />
     <Input label="Banner text" value={config.text || ''} onChange={(e) => up({ text: e.target.value })} />
     <CtaFields label="Button" value={config.cta} onChange={(cta) => up({ cta })} /></>)
   if (type === 'cards') return (<>
@@ -52,7 +62,7 @@ function ConfigFields({ type, config, set }) {
         <Input label="Title" value={it.title} onChange={(e) => u({ title: e.target.value })} />
         <Input label="Link" value={it.link || ''} onChange={(e) => u({ link: e.target.value })} />
         <Input label="Description" value={it.description || ''} onChange={(e) => u({ description: e.target.value })} className="sm:col-span-2" />
-        <div className="sm:col-span-2"><ImagePicker label="Image" value={it.image} onChange={(image) => u({ image })} /></div></>)} /></>)
+        <div className="sm:col-span-2"><ImagePicker label="Image" value={it.image} onChange={(image) => u({ image })} folder="homepage" /></div></>)} /></>)
   if (type === 'content') return (<>
     <div><label className="mb-1 block text-sm font-medium">Show</label>
       <select value={config.source || 'destinations'} onChange={(e) => up({ source: e.target.value })} className="rounded-lg border border-sand bg-white px-3 py-2 text-sm">

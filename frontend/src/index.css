@@ -2,22 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Brand palette. primary/secondary can be overridden from Admin -> Website settings. */
 :root {
-  --color-primary: 47 93 58;     /* forest green  #2F5D3A */
-  --color-secondary: 61 106 138; /* mountain blue #3D6A8A */
-  --color-cream: 250 248 244;    /* warm white    #FAF8F4 */
-  --color-sand: 233 225 208;     /* beige         #E9E1D0 */
-  --color-earth: 138 111 77;     /* earth         #8A6F4D */
-  --color-ink: 51 56 60;         /* neutral grey  */
+  --color-primary: 20 36 58;     /* deep navy      #14243A */
+  --color-secondary: 38 94 134;  /* mountain blue  #265E86 */
+  --color-accent: 242 179 61;    /* apricot gold   #F2B33D */
+  --color-navy: 15 27 45;        /* darkest navy   #0F1B2D */
+  --color-mist: 234 240 245;     /* glacier mist   #EAF0F5 */
+  --color-cream: 250 251 252;    /* page white     #FAFBFC */
+  --color-sand: 226 232 239;     /* soft border    #E2E8EF */
+  --color-earth: 120 98 70;      /* earth          #786246 */
+  --color-ink: 30 41 59;         /* text           #1E293B */
 }
 
 @layer base {
   body { @apply bg-cream text-ink font-sans antialiased; }
-  h1, h2, h3 { @apply font-serif; }
+  h1, h2, h3 { @apply font-serif tracking-tight; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-secondary; }
 }
 
 @layer components {
   .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .card { @apply rounded-xl bg-white border border-sand shadow-sm transition-shadow hover:shadow-md; }
+  .card { @apply rounded-2xl bg-white border border-sand/70 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-slate-900/10; }
+  /* Small gold label above section headings. */
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.2em] text-amber-700; }
+  .pill { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium; }
 }
+
+/* Slightly richer map tiles so terrain, roads and labels read clearly. */
+.leaflet-tile-pane { filter: saturate(1.25) contrast(1.08); }
+
+/* Map labels: region names sit on the map; place names appear beside markers when zoomed in. */
+.leaflet-tooltip.region-label { background: transparent; border: 0; box-shadow: none; padding: 0; color: #14243A; font: 700 12px "Plus Jakarta Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff; }
+.leaflet-tooltip.region-label::before { display: none; }
+.leaflet-tooltip.place-label { background: rgba(20,36,58,.92); border: 0; color: #fff; border-radius: 999px; padding: 2px 9px; font: 600 11px "Plus Jakarta Sans", sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.leaflet-tooltip.place-label::before { border-right-color: rgba(20,36,58,.92); }

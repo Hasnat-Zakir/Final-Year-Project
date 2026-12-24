@@ -1,19 +1,21 @@
 const NodeCache = require('node-cache');
 const Destination = require('../models/Destination');
 const Property = require('../models/Property');
+const MapPlace = require('../models/MapPlace');
 const env = require('../config/env');
 const ApiError = require('../utils/ApiError');
 
 const routeCache = new NodeCache({ stdTTL: 3600, maxKeys: 500 });
-const PUBLIC = { destination: { status: 'published' }, property: { status: 'published', verification: 'approved' } };
-const MODELS = { destination: Destination, property: Property };
+const PUBLIC = { destination: { status: 'published' }, property: { status: 'published', verification: 'approved' }, place: { status: 'published' } };
+const MODELS = { destination: Destination, property: Property, place: MapPlace };
+const URLS = { destination: (d) => `/destinations/${d.slug}`, property: (d) => `/stay/${d.slug}`, place: (d) => `/places/${d.slug}` };
 
 const toPoint = (doc, type) => ({
   type, id: doc._id, name: doc.name, slug: doc.slug, lat: doc.location.coordinates[1], lng: doc.location.coordinates[0],
-  image: doc.images?.[0] || null, subtitle: type === 'destination' ? doc.category : doc.type,
-  url: type === 'destination' ? `/destinations/${doc.slug}` : `/stay/${doc.slug}`,
+  image: doc.images?.[0] || null, subtitle: type === 'destination' ? doc.category : type === 'place' ? doc.kind : doc.type, region: doc.region || null,
+  summary: doc.summary || '', url: URLS[type](doc),
 });
-const SELECT = 'name slug location images category type';
+const SELECT = 'name slug location images category type kind region summary';
 
 // All public points of interest for the map. Only published/approved records are exposed.
 async function points({ types, region }) {
