@@ -37,12 +37,12 @@ export default function ContactWidget() {
   return (
     <>
       <button type="button" onClick={() => { setOpen(!open); setSent(false) }} aria-label="Message us" aria-expanded={open} title="Message us"
-        className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-accent text-navy shadow-lg shadow-black/20 ring-4 ring-white/70 transition hover:scale-105">
-        {open ? <FiX size={26} /> : <FiMessageCircle size={26} />}
-        <span className="pointer-events-none absolute right-16 whitespace-nowrap rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow transition group-hover:opacity-100">Message us</span>
+        className="group relative flex h-11 w-11 items-center justify-center rounded-full bg-accent text-navy shadow-lg shadow-black/20 ring-2 ring-white/70 transition hover:scale-105">
+        {open ? <FiX size={20} /> : <FiMessageCircle size={20} />}
+        <span className="pointer-events-none absolute right-14 whitespace-nowrap rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow transition group-hover:opacity-100">Message us</span>
       </button>
       {open && (
-        <div role="dialog" aria-label="Send us a message" className="floating-fab alert-in fixed bottom-4 right-3 z-40 w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl border border-sand bg-white p-4 shadow-2xl sm:right-6">
+        <div role="dialog" aria-label="Send us a message" className="floating-fab alert-in fixed bottom-[8.5rem] right-3 z-40 max-h-[calc(100dvh-10rem)] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl border border-sand bg-white p-4 shadow-2xl sm:right-6">
           <div className="mb-2 flex items-start justify-between gap-2">
             <div><p className="font-serif text-lg text-primary">Talk to us</p><p className="text-xs text-ink/60">Questions about a trip, a booking or anything else? Send a message and our team will reply.</p></div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="rounded p-1 text-ink/50 hover:bg-sand/60"><FiX size={18} /></button>

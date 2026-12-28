@@ -112,7 +112,10 @@ export default function MobileDrawer({ open, onClose, returnFocusTo }) {
               ))}
             </ul>
 
-            <Link to="/p/about-us" onClick={onClose} className="mt-4 block rounded-[14px] px-2 py-2 text-sm text-[#475569] hover:bg-[#F1ECE1]/60">About us</Link>
+            <div className="mt-4 flex gap-1 text-sm text-[#475569]">
+              <Link to="/p/about-us" onClick={onClose} className="rounded-[14px] px-2 py-2 hover:bg-[#F1ECE1]/60">About us</Link>
+              <Link to="/faq" onClick={onClose} className="rounded-[14px] px-2 py-2 hover:bg-[#F1ECE1]/60">FAQ</Link>
+            </div>
           </nav>
         </div>
 

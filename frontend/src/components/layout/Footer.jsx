@@ -1,7 +1,7 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import ContactWidget from '../engage/ContactWidget'
 import { FaFacebook, FaInstagram, FaTwitter, FaYoutube, FaWhatsapp } from 'react-icons/fa'
-import { FiMail, FiPhone, FiMapPin, FiHelpCircle } from 'react-icons/fi'
+import { FiMail, FiPhone, FiMapPin } from 'react-icons/fi'
 import { useSettings } from '../../context/SettingsContext'
 
 const waLink = (v) => `https://wa.me/${String(v).replace(/\D/g, '')}`
@@ -12,7 +12,6 @@ const SOCIAL = [
 
 export default function Footer() {
   const { settings: s } = useSettings()
-  const { pathname } = useLocation()
   const year = new Date().getFullYear()
   // Every social icon, and the floating WhatsApp button, only appears when its link is filled in (Admin -> Website settings).
   const social = SOCIAL.filter(([k]) => s.social?.[k])
@@ -63,20 +62,13 @@ export default function Footer() {
           </div>
         </div>
       </footer>
-      {/* Floating round buttons, bottom-right. WhatsApp only appears when a number is set. */}
-      <div className="floating-fab fixed bottom-24 right-10 z-30 flex flex-col items-end gap-3">
+      {/* Two small round buttons, bottom-right: message box and WhatsApp (only when a number is set). FAQ is in the menu and footer. */}
+      <div className="floating-fab fixed bottom-5 right-4 z-30 flex flex-col items-end gap-2.5 sm:right-6">
         <ContactWidget />
-        {pathname !== '/faq' && (
-          <Link to="/faq" aria-label="Frequently asked questions" title="FAQ - common questions"
-            className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-accent shadow-lg shadow-black/20 ring-4 ring-white/70 transition hover:scale-105">
-            <FiHelpCircle size={26} />
-            <span className="pointer-events-none absolute right-16 whitespace-nowrap rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow transition group-hover:opacity-100">FAQ</span>
-          </Link>
-        )}
         {s.social?.whatsapp && (
           <a href={waLink(s.social.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20 transition hover:scale-105">
-            <FaWhatsapp size={28} />
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20 ring-2 ring-white/70 transition hover:scale-105">
+            <FaWhatsapp size={22} />
           </a>
         )}
       </div>
