@@ -1,5 +1,5 @@
 export default function Skeleton({ className = 'h-4 w-full' }) {
-  return <div className={`animate-pulse rounded bg-sand/70 ${className}`} aria-hidden />
+  return <div className={`animate-pulse skeleton-sh rounded bg-sand/70 ${className}`} aria-hidden />
 }
 export const CardSkeleton = () => (
   <div className="card overflow-hidden"><Skeleton className="h-44 w-full rounded-none" />

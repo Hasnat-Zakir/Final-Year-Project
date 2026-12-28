@@ -1,6 +1,7 @@
 import useFetch from '../../hooks/useFetch'
 import { SectionRenderer } from '../../components/sections'
 import Skeleton from '../../components/ui/Skeleton'
+import DestinationStrip from '../../components/sections/DestinationStrip'
 import { useSettings } from '../../context/SettingsContext'
 
 export default function Home() {
@@ -17,5 +18,5 @@ export default function Home() {
       </section>
     )
   }
-  return <>{data.map((s, i) => <SectionRenderer key={s._id} section={s} index={i} />)}</>
+  return <>{data.map((s, i) => <SectionRenderer key={s._id} section={s} index={i} />)}<DestinationStrip /></>
 }

@@ -12,7 +12,7 @@ export function SmartLink({ to, className, children }) {
     : <Link to={to} className={className}>{children}</Link>
 }
 
-const btn = 'inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold transition'
+const btn = 'btn-lift inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold transition'
 const CtaButton = ({ cta, variant = 'solid' }) => cta?.label && cta?.link ? (
   <SmartLink to={cta.link} className={`${btn} ${variant === 'solid' ? 'bg-accent text-navy shadow-lg shadow-accent/30 hover:brightness-105' : 'border border-white/50 bg-white/10 text-white backdrop-blur hover:bg-white/20'}`}>{cta.label}</SmartLink>
 ) : null
@@ -27,6 +27,8 @@ function Highlight({ text, word }) {
 function Hero({ section: { title, subtitle, config } }) {
   const images = config.images || []
   const [i, setI] = useState(0)
+  const [go, setGo] = useState(false) // lets the first photo start its slow zoom right after it appears
+  useEffect(() => { const r = requestAnimationFrame(() => setGo(true)); return () => cancelAnimationFrame(r) }, [])
   useEffect(() => {
     if (images.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
     const t = setInterval(() => setI((n) => (n + 1) % images.length), 6000)
@@ -37,16 +39,16 @@ function Hero({ section: { title, subtitle, config } }) {
     <section className="relative isolate flex min-h-[92vh] items-center overflow-hidden bg-navy text-white">
       {images.map((src, n) => (
         <img key={src} src={src} alt="" loading={n === 0 ? 'eager' : 'lazy'}
-          className={`absolute inset-0 -z-20 h-full w-full object-cover transition-all duration-[1500ms] ${n === i ? 'scale-105 opacity-100' : 'scale-100 opacity-0'}`} />
+          className={`hero-img absolute inset-0 -z-20 h-full w-full object-cover ${n === i ? 'opacity-100' : 'opacity-0'} ${n === i && go ? 'hero-img-on' : ''}`} />
       ))}
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy/85 via-navy/50 to-navy/10" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-navy/60 to-transparent" />
       <div className={`container-page pb-24 pt-32 ${center ? 'text-center' : ''}`}>
-        {config.eyebrow && <span className="pill mb-6 border border-white/25 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur">
+        {config.eyebrow && <span style={{ animationDelay: '.1s' }} className="fade-up pill mb-6 border border-white/25 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur">
           <span className="h-1.5 w-1.5 rounded-full bg-accent" />{config.eyebrow}</span>}
-        <h1 className={`max-w-4xl text-5xl font-semibold leading-[1.05] sm:text-6xl lg:text-7xl ${center ? 'mx-auto' : ''}`}><Highlight text={title} word={config.highlight} /></h1>
-        {subtitle && <p className={`mt-6 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl ${center ? 'mx-auto' : ''}`}>{subtitle}</p>}
-        <div className={`mt-10 flex flex-wrap gap-4 ${center ? 'justify-center' : ''}`}>
+        <h1 style={{ animationDelay: '.25s' }} className={`fade-up max-w-4xl text-5xl font-semibold leading-[1.05] sm:text-6xl lg:text-7xl ${center ? 'mx-auto' : ''}`}><Highlight text={title} word={config.highlight} /></h1>
+        {subtitle && <p style={{ animationDelay: '.4s' }} className={`fade-up mt-6 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl ${center ? 'mx-auto' : ''}`}>{subtitle}</p>}
+        <div style={{ animationDelay: '.55s' }} className={`fade-up mt-10 flex flex-wrap gap-4 ${center ? 'justify-center' : ''}`}>
           <CtaButton cta={config.cta} /><CtaButton cta={config.secondaryCta} variant="outline" /><CtaButton cta={config.tertiaryCta} variant="outline" />
         </div>
       </div>
@@ -61,7 +63,7 @@ function Hero({ section: { title, subtitle, config } }) {
 }
 
 const Heading = ({ title, subtitle, eyebrow, center, dark, action }) => (title || subtitle) ? (
-  <div className={`mb-10 flex flex-wrap items-end justify-between gap-4 ${center ? 'flex-col items-center text-center' : ''}`}>
+  <div data-reveal className={`mb-10 flex flex-wrap items-end justify-between gap-4 ${center ? 'flex-col items-center text-center' : ''}`}>
     <div className={center ? 'mx-auto' : ''}>
       {eyebrow && <p className={`eyebrow mb-3 ${dark ? '!text-accent' : ''}`}>{eyebrow}</p>}
       {title && <h2 className={`text-4xl font-semibold sm:text-5xl ${dark ? 'text-white' : 'text-primary'}`}>{title}</h2>}
@@ -72,7 +74,7 @@ const Heading = ({ title, subtitle, eyebrow, center, dark, action }) => (title |
 ) : null
 
 const MoreLink = ({ cta }) => cta?.label && cta?.link ? (
-  <SmartLink to={cta.link} className="inline-flex items-center gap-2 rounded-full border border-sand bg-white px-5 py-2.5 text-sm font-semibold text-primary shadow-sm transition hover:border-primary">
+  <SmartLink to={cta.link} className="btn-lift inline-flex items-center gap-2 rounded-full border border-sand bg-white px-5 py-2.5 text-sm font-semibold text-primary shadow-sm transition hover:border-primary">
     {cta.label} <FiArrowRight />
   </SmartLink>
 ) : null
@@ -127,7 +129,7 @@ function Cards({ section: { title, subtitle, config } }) {
             </>
           )
           const cls = photos ? 'card group block overflow-hidden' : 'group block rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:-translate-y-1 hover:bg-white/10'
-          return it.link ? <SmartLink key={n} to={it.link} className={cls}>{body}</SmartLink> : <div key={n} className={cls}>{body}</div>
+          return it.link ? <SmartLink key={n} to={it.link} data-reveal={photos ? undefined : ''} className={cls}>{body}</SmartLink> : <div key={n} data-reveal={photos ? undefined : ''} className={cls}>{body}</div>
         })}
       </div>
     </div>

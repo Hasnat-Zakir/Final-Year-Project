@@ -82,7 +82,7 @@ export default function Navbar() {
   const links = [...(settings.nav || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).filter((l) => l.visible !== false)
   const menu = buildMenu(links)
   const tone = overlay ? 'text-white/90 hover:text-white' : 'text-ink/80 hover:text-primary'
-  const cta = <Link to="/plan-trip" className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-navy shadow-md shadow-accent/30 transition hover:brightness-105">Plan my trip</Link>
+  const cta = <Link to="/plan-trip" className="btn-lift rounded-full bg-accent px-5 py-2 text-sm font-semibold text-navy shadow-md shadow-accent/30 transition hover:brightness-105">Plan my trip</Link>
   const account = user
     ? <span className="flex items-center gap-3"><Link to={homeFor(user)} className={`flex items-center gap-1.5 text-sm font-medium ${tone}`}><FiUser />{user.name.split(' ')[0]}</Link>
         <button onClick={logout} className={`text-sm ${tone}`}>Log out</button></span>
