@@ -35,8 +35,7 @@ export function SettingsProvider({ children }) {
     for (const [k, v] of Object.entries({ primary: '--color-primary', secondary: '--color-secondary' })) {
       const rgb = hexToRgb(settings.colors?.[k]); if (rgb) root.setProperty(v, rgb)
     }
-    document.title = settings.seo?.title || settings.siteName
-    setMeta('description', settings.seo?.description || settings.description)
+    // <title> and description are set per page by RouteSeo.
     setMeta('keywords', settings.seo?.keywords)
     if (settings.favicon) {
       let link = document.head.querySelector('link[rel="icon"]')

@@ -17,6 +17,10 @@ app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 applySecurity(app);
 app.use('/uploads', express.static(uploadDir, { maxAge: '7d', index: false }));
+// Crawler files are also served straight from the API (the front end host normally serves them itself).
+const seoSvc = require('./services/seoService');
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(seoSvc.robotsTxt()));
+app.get('/sitemap.xml', require('./utils/asyncHandler')(async (req, res) => res.type('application/xml').send(await seoSvc.sitemapXml())));
 app.use('/api/v1/docs', require('./routes/docs.routes')(routes)); // public API reference generated from the router
 app.use('/api/v1', apiLimiter, routes);
 app.use(notFound);

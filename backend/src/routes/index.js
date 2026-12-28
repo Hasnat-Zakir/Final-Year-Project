@@ -8,6 +8,7 @@ router.get('/health', (req, res) => {
 
 router.use('/auth', require('./auth.routes'));
 router.use('/users', require('./user.routes'));
+router.use('/', require('./seo.routes'));
 router.use('/', require('./cms.routes'));
 router.use('/', require('./content.routes'));
 router.use('/', require('./accommodation.routes'));

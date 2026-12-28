@@ -1,8 +1,12 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|data/|favicon.svg).*)",
-      "destination": "/index.html"
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/((?!assets/|data/|api/|favicon\\.svg|icons\\.svg|index\\.html|robots\\.txt|sitemap\\.xml).*)",
+      "destination": "/api/render?path=/$1"
     }
   ],
   "headers": [
@@ -29,6 +33,15 @@
         {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/(admin|dashboard|agency|hotel|login|register|forgot-password|reset-password)(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }

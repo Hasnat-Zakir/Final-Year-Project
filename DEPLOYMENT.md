@@ -212,6 +212,26 @@ Log in on two devices, book and confirm a trip, open Live Trip on both, and shar
 
 ---
 
+## Search engines (SEO)
+
+The site is built so Google and other search engines can read every public page:
+
+- **Server-side rendering:** on Vercel the function `frontend/api/render.js` asks the backend for each page's title, description, canonical link, Open Graph image, JSON-LD and main text, and writes them into the HTML. Pages that do not exist return a real **404** status.
+- **sitemap.xml:** generated live from the database (`/sitemap.xml`), listing only public pages (never admin, dashboards or drafts).
+- **robots.txt:** written at build time into `frontend/public/robots.txt` with the full sitemap URL.
+- **/admin and other private areas** send `X-Robots-Tag: noindex`, are blocked in robots.txt and still require login.
+- **Structured data:** Organization, WebSite and TouristDestination on the home page; TouristDestination for regions and destinations; Article for culture and blog pages.
+
+Settings needed:
+
+| Where | Name | Value |
+|---|---|---|
+| Vercel | `VITE_SITE_URL` | your website address, e.g. `https://gb-tourism.vercel.app` (no trailing slash) |
+| Vercel | `API_URL` | your Render backend address (needed by the render and sitemap functions at run time) |
+| Render | `SITE_URL` | the same website address (defaults to the first `CLIENT_URL`) |
+
+After deploying, open `/robots.txt` and `/sitemap.xml` on your site, then submit the sitemap in Google Search Console.
+
 ## Environment variable reference
 
 **Backend (Render):** `MONGO_URI`, `NODE_ENV`, `PORT` (set by Render), `CLIENT_URL` (several sites allowed, comma separated), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES`, `JWT_REFRESH_EXPIRES`, `COOKIE_SAMESITE`, `TRUST_PROXY`, `STORAGE_DRIVER`, `CLOUDINARY_URL`, `PRIVATE_STORAGE`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `OPEN_METEO_URL`, `OSRM_URL`, `PAYMENT_WINDOW_HOURS`.
