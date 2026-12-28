@@ -63,7 +63,7 @@ export default function Footer() {
         </div>
       </footer>
       {/* Floating round buttons, bottom-right. WhatsApp only appears when a number is set. */}
-      <div className="fixed bottom-24 right-10 z-30 flex flex-col items-end gap-3">
+      <div className="floating-fab fixed bottom-24 right-10 z-30 flex flex-col items-end gap-3">
         {pathname !== '/faq' && (
           <Link to="/faq" aria-label="Frequently asked questions" title="FAQ - common questions"
             className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-accent shadow-lg shadow-black/20 ring-4 ring-white/70 transition hover:scale-105">

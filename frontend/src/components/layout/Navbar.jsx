@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { FiMenu, FiX, FiUser, FiChevronDown, FiHome, FiCompass, FiBriefcase, FiBookOpen, FiLink } from 'react-icons/fi'
+import { FiMenu, FiUser, FiChevronDown, FiHome, FiCompass, FiBriefcase, FiBookOpen, FiLink } from 'react-icons/fi'
 import { useSettings } from '../../context/SettingsContext'
 import { homeFor, useAuth } from '../../context/AuthContext'
+import MobileDrawer from './MobileDrawer'
 
 // Short descriptions for the dropdown; unknown paths just show their label.
 const HINTS = {
@@ -67,6 +68,8 @@ export default function Navbar() {
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const burger = useRef(null)
+  const closeMenu = useCallback(() => setOpen(false), [])
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40)
     on(); window.addEventListener('scroll', on, { passive: true })
@@ -75,7 +78,7 @@ export default function Navbar() {
   useEffect(() => setOpen(false), [pathname])
 
   // On the homepage the bar floats over the hero photo until the visitor scrolls.
-  const overlay = pathname === '/' && !scrolled && !open
+  const overlay = pathname === '/' && !scrolled
   const links = [...(settings.nav || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).filter((l) => l.visible !== false)
   const menu = buildMenu(links)
   const tone = overlay ? 'text-white/90 hover:text-white' : 'text-ink/80 hover:text-primary'
@@ -100,21 +103,11 @@ export default function Navbar() {
           ))}
         </nav>
         <div className="hidden items-center gap-4 lg:flex">{account}{cta}</div>
-        <button className={`lg:hidden ${overlay ? 'text-white' : 'text-ink'}`} aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? <FiX size={24} /> : <FiMenu size={24} />}
+        <button ref={burger} className={`lg:hidden ${overlay ? 'text-white' : 'text-ink'}`} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+          <FiMenu size={24} />
         </button>
       </div>
-      {open && (
-        <nav className="container-page flex flex-col gap-1 pb-5 lg:hidden" aria-label="Mobile">
-          {menu.map((m) => m.group ? (
-            <div key={'g-' + m.group} className="py-1">
-              <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-700">{m.group}</p>
-              {m.items.map((l) => <NavLink key={l.path} to={l.path} className={({ isActive }) => `block rounded-lg py-2 pl-6 pr-3 text-sm ${isActive ? 'bg-mist font-semibold text-primary' : ''}`}>{l.label}</NavLink>)}
-            </div>
-          ) : <NavLink key={m.link.path} to={m.link.path} end={m.link.path === '/'} className={({ isActive }) => `rounded-lg px-3 py-2 text-sm ${isActive ? 'bg-mist font-semibold text-primary' : ''}`}>{m.link.label}</NavLink>)}
-          <div className="mt-3 flex items-center justify-between gap-3 border-t border-sand px-3 pt-4">{account}{cta}</div>
-        </nav>
-      )}
+      <MobileDrawer open={open} onClose={closeMenu} returnFocusTo={burger} />
     </header>
   )
 }
