@@ -2,7 +2,8 @@ const Joi = require('joi');
 
 const password = Joi.string().min(8).max(72).pattern(/[A-Za-z]/).pattern(/\d/)
   .messages({ 'string.pattern.base': 'Password must contain letters and numbers' });
-const email = Joi.string().email().max(120).required();
+const email = Joi.string().email().max(120).required()
+  .messages({ 'string.email': 'Wrong email address. Please check it and try again.', 'string.empty': 'Email is required', 'any.required': 'Email is required' });
 
 exports.register = { body: Joi.object({
   name: Joi.string().trim().min(2).max(80).required(), email, password: password.required(),

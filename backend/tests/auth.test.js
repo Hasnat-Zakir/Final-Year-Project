@@ -19,6 +19,17 @@ describe('registration & login', () => {
     const u = await User.findOne({ email: 'ali@t.com' }).select('+passwordHash');
     expect(u.passwordHash).not.toBe('Passw0rd1');
   });
+  test('wrong emails are refused with a clear message, and typos get a suggestion', async () => {
+    const bad = await reg({ email: 'not-an-email' });
+    expect(bad.status).toBe(400);
+    expect(bad.body.details.find((d) => d.field === 'email').message).toMatch(/Wrong email/);
+    const typo = await reg({ email: 'ali@gmial.com' });
+    expect(typo.status).toBe(400);
+    expect(typo.body.details[0].message).toContain('ali@gmail.com');
+    expect((await reg({ email: 'ali@nowhere.invalid' })).status).toBe(400);
+    expect(await User.countDocuments()).toBe(0);
+    expect((await reg({ email: 'ali@gmail.com' })).status).toBe(201);
+  });
   test('cannot self-register as admin', async () => {
     expect((await reg({ role: 'super_admin' })).status).toBe(400);
   });

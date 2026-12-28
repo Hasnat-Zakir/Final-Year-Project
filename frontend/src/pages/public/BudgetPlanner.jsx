@@ -13,15 +13,29 @@ import { INTERESTS } from '../admin/contentConfigs'
 // admin-managed route in three styles with live hotel prices and admin rates, and we show what fits.
 export default function BudgetPlanner() {
   const toast = useToast()
+  const nav = useNavigate()
+  const { user, loading: authLoading } = useAuth()
   const { data: settings } = useFetch('/planner/settings')
-  const [f, setF] = useState({ budget: 150000, days: 5, travellers: 2, interests: [], style: '', arrival: 'none' })
+  // What the visitor typed is kept while they create an account, then restored.
+  const [f, setF] = useState(() => {
+    const base = { budget: 150000, days: 5, travellers: 2, interests: [], style: '', arrival: 'none' }
+    try { return { ...base, ...(JSON.parse(sessionStorage.getItem('planner-draft')) || {}) } } catch { return base }
+  })
   const [res, setRes] = useState(null)
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const toggleInterest = (i) => setF({ ...f, interests: f.interests.includes(i) ? f.interests.filter((x) => x !== i) : [...f.interests, i] })
 
   const submit = async (e) => {
-    e.preventDefault(); setBusy(true)
+    e.preventDefault()
+    if (!user) { // planning needs an account with a valid email
+      if (authLoading) return
+      sessionStorage.setItem('planner-draft', JSON.stringify(f))
+      nav('/register', { state: { from: '/plan-trip', reason: 'plan' } })
+      return
+    }
+    sessionStorage.removeItem('planner-draft')
+    setBusy(true)
     try {
       const body = { travellers: Number(f.travellers) || 1, interests: f.interests, arrival: f.arrival,
         ...(Number(f.budget) > 0 && { budget: Number(f.budget) }), ...(Number(f.days) > 0 && { days: Number(f.days) }), ...(f.style && { style: f.style }) }
@@ -60,7 +74,10 @@ export default function BudgetPlanner() {
               <select id="bp-arrival" value={f.arrival} onChange={set('arrival')} className="rounded-lg border border-sand bg-white px-3 py-2 text-sm">
                 <option value="none">No, I'm already in Gilgit-Baltistan / arranging it myself</option>
                 {settings?.arrival.map((a) => <option key={a.key} value={a.key}>{a.label} · {money(a.perPerson)} pp</option>)}</select></div>
-            <Button type="submit" variant="accent" loading={busy} className="ml-auto">Plan my trip</Button>
+            <div className="ml-auto text-right">
+              <Button type="submit" variant="accent" loading={busy}>{user || authLoading ? 'Plan my trip' : 'Create free account to plan my trip'}</Button>
+              {!user && !authLoading && <p className="mt-1 text-xs text-ink/60">Already registered? <Link to="/login" state={{ from: '/plan-trip' }} className="font-semibold text-secondary underline">Log in</Link></p>}
+            </div>
           </div>
         </form>
 

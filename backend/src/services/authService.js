@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const { checkEmail } = require('../utils/emailCheck');
 const users = require('../repositories/userRepository');
 const roles = require('../repositories/roleRepository');
 const ApiError = require('../utils/ApiError');
@@ -20,6 +21,8 @@ async function issueTokens(user) {
 }
 
 async function register({ name, email, password, role = 'tourist', phone }) {
+  const chk = await checkEmail(email);
+  if (!chk.ok) throw ApiError.badRequest(chk.message, [{ field: 'email', message: chk.message }]);
   if (await users.findByEmail(email)) throw ApiError.conflict('Email already registered');
   const roleDoc = await roles.findByName(role);
   if (!roleDoc) throw ApiError.badRequest('Invalid role');

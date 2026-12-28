@@ -56,6 +56,13 @@ describe('quote', () => {
   });
 });
 
+describe('planning needs an account', () => {
+  test('the budget planner refuses anonymous callers and works for logged-in users', async () => {
+    expect((await api('post', '/planner/budget', null, { days: 3, travellers: 2 })).status).toBe(401);
+    expect((await api('post', '/planner/budget', tok.tourist, { days: 3, travellers: 2 })).status).toBe(200);
+  });
+});
+
 describe('who can book', () => {
   test('logged-out, agency, hotel owner and admin cannot; tourist can', async () => {
     expect((await book('tok-logged-out', {}, 'none')).status).toBe(401);

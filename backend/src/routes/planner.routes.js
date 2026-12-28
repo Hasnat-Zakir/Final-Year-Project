@@ -29,7 +29,8 @@ const settingsBody = Joi.object({
 }).min(1);
 router.get('/planner/settings', asyncHandler(async (req, res) => ok(res, await budget.getSettings())));
 router.patch('/planner/settings', authenticate, can('content:manage'), validate({ body: settingsBody }), asyncHandler(async (req, res) => ok(res, await budget.updateSettings(req.body))));
-router.post('/planner/budget', validate({ body: Joi.object({
+// Planning a trip needs an account (so we always have a valid email to reach the traveller).
+router.post('/planner/budget', authenticate, validate({ body: Joi.object({
   budget: Joi.number().integer().min(0).max(100000000), days: Joi.number().integer().min(1).max(30), travellers: Joi.number().integer().min(1).max(50).default(2),
   interests: Joi.array().items(Joi.string().valid(...INTERESTS)).max(INTERESTS.length).default([]), style: Joi.string().valid(...STYLE_KEYS), arrival: Joi.string().max(20).default('none'),
 }) }), asyncHandler(async (req, res) => ok(res, await budget.generate(req.body))));

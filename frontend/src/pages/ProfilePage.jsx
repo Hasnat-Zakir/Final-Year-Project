@@ -14,8 +14,9 @@ export default function ProfilePage() {
     const r = await client.patch('/auth/me', { name: v.name, phone: v.phone, emergencyContact: { name: v.ecName, phone: v.ecPhone } })
     setUser(r.data); toast('Profile updated')
   })
-  const pw = useForm({ currentPassword: '', newPassword: '' }, async (v) => {
-    await client.post('/auth/change-password', v); toast('Password changed. Please log in again.'); await logout()
+  const pw = useForm({ currentPassword: '', newPassword: '', confirmPassword: '' }, async (v) => {
+    if (v.confirmPassword !== v.newPassword) throw Object.assign(new Error('The two passwords do not match'), { details: [{ field: 'confirmPassword', message: 'The two passwords do not match' }] })
+    await client.post('/auth/change-password', { currentPassword: v.currentPassword, newPassword: v.newPassword }); toast('Password changed. Please log in again.'); await logout()
   })
   return (
     <div className="max-w-xl space-y-8">
@@ -36,6 +37,7 @@ export default function ProfilePage() {
         <h2 className="text-xl">Change password</h2>
         <Input label="Current password" name="currentPassword" type="password" autoComplete="current-password" value={pw.values.currentPassword} onChange={pw.onChange} />
         <Input label="New password" name="newPassword" type="password" autoComplete="new-password" value={pw.values.newPassword} onChange={pw.onChange} error={pw.errors.newPassword} />
+        <Input label="Confirm new password" name="confirmPassword" type="password" autoComplete="new-password" value={pw.values.confirmPassword} onChange={pw.onChange} error={pw.errors.confirmPassword} />
         {pw.formError && <p role="alert" className="text-sm text-red-700">{pw.formError}</p>}
         <Button type="submit" loading={pw.submitting}>Change password</Button>
       </form>
