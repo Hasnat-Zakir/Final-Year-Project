@@ -20,7 +20,7 @@ export default function Login() {
       </form>
       <div className="mt-4 flex justify-between text-sm">
         <Link to="/forgot-password" className="text-secondary">Forgot password?</Link>
-        <Link to="/register" className="text-secondary">Create account</Link>
+        <Link to="/register" state={{ from }} className="text-secondary">Create account</Link>
       </div>
     </AuthShell>
   )

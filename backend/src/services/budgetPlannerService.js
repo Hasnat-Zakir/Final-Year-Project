@@ -127,4 +127,4 @@ async function generate({ budget, days, travellers = 2, interests = [], style, a
   return { options, tours, settings: { note: settings.note, styles: settings.styles.map(({ key, label, description }) => ({ key, label, description })), arrival: settings.arrival } };
 }
 
-module.exports = { getSettings, updateSettings, listStayPrices, updateRoomPrice, generate };
+module.exports = { getSettings, updateSettings, listStayPrices, updateRoomPrice, generate, nightsFor, priceRoute };

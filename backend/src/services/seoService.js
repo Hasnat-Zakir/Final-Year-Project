@@ -31,7 +31,7 @@ const STATIC = {
   '/stay': { title: 'Hotels & Guest Houses', desc: 'Verified hotels, guest houses and lodges in Gilgit-Baltistan.' },
 };
 // Real pages that exist but must not be indexed (forms and private dashboards).
-const NOINDEX_EXACT = ['/login', '/register', '/forgot-password', '/reset-password'];
+const NOINDEX_EXACT = ['/login', '/register', '/forgot-password', '/reset-password', '/plan-trip/book'];
 const NOINDEX_PREFIX = ['/admin', '/dashboard', '/agency', '/hotel'];
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

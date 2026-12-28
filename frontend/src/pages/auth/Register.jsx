@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthShell from '../../components/layout/AuthShell'
 import Input from '../../components/ui/Input'
 import Button from '../../components/ui/Button'
@@ -10,9 +10,10 @@ const ROLES = [['tourist', 'Tourist'], ['agency', 'Travel agency'], ['hotel_owne
 export default function Register() {
   const { register } = useAuth()
   const nav = useNavigate()
+  const from = useLocation().state?.from // e.g. a trip the visitor was about to book
   const f = useForm({ name: '', email: '', phone: '', password: '', role: 'tourist' }, async (v) => {
     const body = { ...v }; if (!body.phone) delete body.phone
-    nav(homeFor(await register(body)), { replace: true })
+    { const u = await register(body); nav(from && u.role.name === 'tourist' ? from : homeFor(u), { replace: true }) }
   })
   return (
     <AuthShell title="Create your account" subtitle="Join to plan trips, book tours and explore the culture of Gilgit-Baltistan.">
@@ -31,7 +32,7 @@ export default function Register() {
         {f.formError && <p role="alert" className="text-sm text-red-700">{f.formError}</p>}
         <Button type="submit" loading={f.submitting} className="w-full">Register</Button>
       </form>
-      <p className="mt-4 text-sm">Already registered? <Link to="/login" className="text-secondary">Log in</Link></p>
+      <p className="mt-4 text-sm">Already registered? <Link to="/login" state={{ from }} className="text-secondary">Log in</Link></p>
     </AuthShell>
   )
 }

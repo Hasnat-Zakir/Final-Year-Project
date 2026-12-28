@@ -24,6 +24,8 @@ const ContentManager = lazy(() => import('../pages/admin/ContentManager'))
 const MapManager = lazy(() => import('../pages/admin/MapManager'))
 const TripPlanningAdmin = lazy(() => import('../pages/admin/TripPlanningAdmin'))
 const BudgetPlanner = lazy(() => import('../pages/public/BudgetPlanner'))
+const BookTrip = lazy(() => import('../pages/public/BookTrip'))
+const TripBookings = lazy(() => import('../pages/booking/TripBookings'))
 const ExplorePage = lazy(() => import('../pages/public/ExplorePage'))
 const RegionPage = lazy(() => import('../pages/public/RegionPage'))
 const DestinationPage = lazy(() => import('../pages/public/DestinationPage'))
@@ -69,7 +71,7 @@ const DashboardHome = lazy(() => import('../pages/DashboardHome'))
 
 const ADMIN = ['super_admin', 'admin']
 const links = {
-  tourist: [{ to: '/dashboard', label: 'Overview' }, { to: '/dashboard/bookings', label: 'Tour bookings' }, { to: '/dashboard/payments', label: 'Payments' }, { to: '/dashboard/trips', label: 'My trips' }, { to: '/dashboard/plans', label: 'Trip planner' }, { to: '/dashboard/stays', label: 'Stay requests' }, { to: '/dashboard/profile', label: 'Profile' }],
+  tourist: [{ to: '/dashboard', label: 'Overview' }, { to: '/dashboard/bookings', label: 'Tour bookings' }, { to: '/dashboard/payments', label: 'Payments' }, { to: '/dashboard/trips', label: 'My trips' }, { to: '/dashboard/plans', label: 'Trip planner' }, { to: '/dashboard/stays', label: 'Stay requests' }, { to: '/dashboard/trip-bookings', label: 'Trip bookings' }, { to: '/dashboard/profile', label: 'Profile' }],
   agency: [{ to: '/agency', label: 'Overview' }, { to: '/agency/business', label: 'Agency profile' }, { to: '/agency/packages', label: 'Tour packages' }, { to: '/agency/bookings', label: 'Booking requests' }, { to: '/agency/participants', label: 'Participants' }, { to: '/agency/payments', label: 'Payments' }, { to: '/agency/trips', label: 'Trips & tracking' }, { to: '/agency/sos', label: 'SOS alerts' }, { to: '/agency/guides', label: 'Guides' }, { to: '/agency/vehicles', label: 'Vehicles' }, { to: '/agency/profile', label: 'My account' }],
   hotel: [{ to: '/hotel', label: 'Overview' }, { to: '/hotel/properties', label: 'Properties & rooms' }, { to: '/hotel/bookings', label: 'Booking requests' }, { to: '/hotel/profile', label: 'Profile' }],
   admin: [
@@ -83,6 +85,7 @@ const links = {
     { to: '/admin/culture-categories', label: 'Culture categories', perm: 'content:manage' },
     { to: '/admin/culture', label: 'Cultural content', perm: 'content:manage' },
     { to: '/admin/properties', label: 'Property verification', perm: 'property:moderate' },
+    { to: '/admin/trip-bookings', label: 'Trip bookings', perm: 'property:moderate' },
     { to: '/admin/reviews', label: 'Review moderation', perm: 'review:moderate' },
     { to: '/admin/blog', label: 'Blog', perm: 'content:manage' },
     { to: '/admin/faqs', label: 'FAQs', perm: 'content:manage' },
@@ -114,6 +117,7 @@ const dash = (path, role, title, blurb) => (
         <Route path="plans/:id" element={<PlanEditor />} />
         <Route path="trips/:tripId" element={<LiveTrip mode="tourist" />} />
         <Route path="stays" element={<RoomBookings mode="guest" />} />
+        <Route path="trip-bookings" element={<TripBookings mode="mine" />} />
       </>}
       {path === '/agency' && <>
         <Route path="business" element={<AgencyBusiness />} />
@@ -134,7 +138,7 @@ const dash = (path, role, title, blurb) => (
       {path === '/admin' && <>
         <Route element={<RoleRoute perm="review:moderate" />}><Route path="reviews" element={<ReviewModeration />} /></Route>
         <Route element={<RoleRoute perm="agency:moderate" />}><Route path="agencies" element={<AgencyVerification />} /></Route>
-        <Route element={<RoleRoute perm="property:moderate" />}><Route path="properties" element={<PropertyModeration />} /></Route>
+        <Route element={<RoleRoute perm="property:moderate" />}><Route path="properties" element={<PropertyModeration />} /><Route path="trip-bookings" element={<TripBookings mode="admin" />} /></Route>
         <Route element={<RoleRoute perm="content:manage" />}>
           <Route path="homepage" element={<HomepageBuilderPage />} />
           <Route path="pages" element={<PagesPage />} />
@@ -172,6 +176,7 @@ export default function AppRouter() {
           <Route path="explore" element={<ExplorePage />} />
           <Route path="map" element={<MapPage />} />
           <Route path="plan-trip" element={<BudgetPlanner />} />
+          <Route path="plan-trip/book" element={<BookTrip />} />
           <Route path="blog" element={<BlogList />} />
           <Route path="blog/:slug" element={<BlogPost />} />
           <Route path="faq" element={<FaqPage />} />

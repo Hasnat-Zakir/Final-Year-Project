@@ -159,9 +159,11 @@ function RouteOption({ o, asked }) {
           })}</ol>}
 
           <div className="flex flex-wrap items-center gap-3 border-t border-sand pt-4">
-            {user?.role?.name === 'tourist'
-              ? <Button onClick={save} loading={saving}>Save to my trip planner</Button>
-              : !user && <p className="text-sm"><Link to="/register" className="font-semibold text-secondary underline">Create a free account</Link> or <Link to="/login" className="font-semibold text-secondary underline">log in</Link> to save this plan, book the hotels and edit it.</p>}
+            <Link to={`/plan-trip/book?${new URLSearchParams({ route: r.slug, style: t.style, travellers: String(asked.travellers), arrival: asked.arrival || 'none' })}`}
+              className="btn-lift rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-navy shadow-md shadow-accent/30">Book this trip · {t.label}</Link>
+            {user?.role?.name === 'tourist' && <Button variant="outline" onClick={save} loading={saving}>Save to my trip planner</Button>}
+            {!user && <p className="text-sm text-ink/70">You will be asked to <Link to="/login" state={{ from: '/plan-trip' }} className="font-semibold text-secondary underline">log in</Link> or <Link to="/register" className="font-semibold text-secondary underline">sign up</Link> first.</p>}
+            {user && user.role?.name !== 'tourist' && <p className="text-sm text-ink/70">Only tourist accounts can book trips. You are logged in as {niceLabel(user.role.name)}.</p>}
           </div>
         </div>
       </div>

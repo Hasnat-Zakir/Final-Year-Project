@@ -1,0 +1,34 @@
+const router = require('express').Router();
+const Joi = require('joi');
+const svc = require('../services/tripBookingService');
+const validate = require('../middlewares/validate');
+const asyncHandler = require('../utils/asyncHandler');
+const { ok, created } = require('../utils/response');
+const { authenticate, authorize, can } = require('../middlewares/auth');
+const { STYLE_KEYS } = require('../models/PlannerSettings');
+
+const oid = Joi.string().hex().length(24);
+const trip = {
+  route: Joi.string().trim().max(200).required(), style: Joi.string().valid(...STYLE_KEYS).required(),
+  startDate: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).required(), travellers: Joi.number().integer().min(1).max(50).required(),
+  arrival: Joi.string().max(20).default('none'),
+  stays: Joi.object().pattern(/^\d{1,2}$/, oid).default({}), // night number -> hotel the traveller picked instead of the suggestion
+};
+const tourist = [authenticate, authorize('tourist')];
+const id = { params: Joi.object({ id: oid.required() }) };
+
+// Public: the priced plan and live hotel availability for given dates (nothing is saved).
+router.post('/trip-bookings/quote', validate({ body: Joi.object(trip) }), asyncHandler(async (req, res) => ok(res, await svc.quote(req.body))));
+
+router.post('/trip-bookings', ...tourist, validate({ body: Joi.object({ ...trip,
+  clientToken: Joi.string().trim().min(8).max(64).required(), phone: Joi.string().trim().pattern(/^[0-9+\-\s()]{7,20}$/).required(), note: Joi.string().trim().max(300).allow('') }) }),
+asyncHandler(async (req, res) => { const r = await svc.create(req.user, req.body); return r.duplicate ? ok(res, r) : created(res, r); }));
+router.get('/trip-bookings/mine', ...tourist, validate({ query: Joi.object({ page: Joi.number(), limit: Joi.number() }) }), asyncHandler(async (req, res) => { const r = await svc.listMine(req.user, req.query); ok(res, r.items, r.meta); }));
+router.get('/trip-bookings/manage', authenticate, can('property:moderate'), validate({ query: Joi.object({ page: Joi.number(), limit: Joi.number(), q: Joi.string().max(80), status: Joi.string().valid('pending', 'confirmed', 'needs_attention', 'cancelled', 'no_hotels') }) }),
+  asyncHandler(async (req, res) => { const r = await svc.listAll(req.query); ok(res, r.items, r.meta); }));
+router.get('/trip-bookings/:id', ...tourist, validate(id), asyncHandler(async (req, res) => ok(res, await svc.getMine(req.user, req.params.id))));
+router.patch('/trip-bookings/:id/stays/:index/replace', ...tourist, validate({ params: Joi.object({ id: oid.required(), index: Joi.number().integer().min(0).max(30).required() }), body: Joi.object({ property: oid.required() }) }),
+  asyncHandler(async (req, res) => ok(res, await svc.replaceStay(req.user, req.params.id, req.params.index, req.body.property))));
+router.patch('/trip-bookings/:id/cancel', ...tourist, validate(id), asyncHandler(async (req, res) => ok(res, await svc.cancel(req.user, req.params.id))));
+
+module.exports = router;

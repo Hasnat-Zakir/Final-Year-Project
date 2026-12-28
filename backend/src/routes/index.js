@@ -21,6 +21,7 @@ router.use('/', require('./review.routes'));
 router.use('/', require('./notification.routes'));
 router.use('/', require('./sos.routes'));
 router.use('/', require('./planner.routes'));
+router.use('/', require('./tripBooking.routes'));
 router.use('/', require('./admin.routes'));
 
 module.exports = router;
