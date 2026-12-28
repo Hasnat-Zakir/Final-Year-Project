@@ -26,6 +26,7 @@ const TripPlanningAdmin = lazy(() => import('../pages/admin/TripPlanningAdmin'))
 const BudgetPlanner = lazy(() => import('../pages/public/BudgetPlanner'))
 const BookTrip = lazy(() => import('../pages/public/BookTrip'))
 const TripBookings = lazy(() => import('../pages/booking/TripBookings'))
+const Messages = lazy(() => import('../pages/admin/Messages'))
 const ExplorePage = lazy(() => import('../pages/public/ExplorePage'))
 const RegionPage = lazy(() => import('../pages/public/RegionPage'))
 const DestinationPage = lazy(() => import('../pages/public/DestinationPage'))
@@ -86,6 +87,7 @@ const links = {
     { to: '/admin/culture', label: 'Cultural content', perm: 'content:manage' },
     { to: '/admin/properties', label: 'Property verification', perm: 'property:moderate' },
     { to: '/admin/trip-bookings', label: 'Trip bookings', perm: 'property:moderate' },
+    { to: '/admin/messages', label: 'Messages', perm: 'content:manage' },
     { to: '/admin/reviews', label: 'Review moderation', perm: 'review:moderate' },
     { to: '/admin/blog', label: 'Blog', perm: 'content:manage' },
     { to: '/admin/faqs', label: 'FAQs', perm: 'content:manage' },
@@ -142,6 +144,7 @@ const dash = (path, role, title, blurb) => (
         <Route element={<RoleRoute perm="content:manage" />}>
           <Route path="homepage" element={<HomepageBuilderPage />} />
           <Route path="pages" element={<PagesPage />} />
+          <Route path="messages" element={<Messages />} />
           <Route path="regions" element={<ContentManager resource="regions" />} />
           <Route path="destinations" element={<ContentManager resource="destinations" />} />
           <Route path="culture-categories" element={<ContentManager resource="categories" />} />

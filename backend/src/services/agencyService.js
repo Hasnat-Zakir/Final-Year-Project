@@ -32,7 +32,9 @@ async function getOwned(user) {
 
 async function create(user, data) {
   if (await repo.findByOwner(user._id)) throw ApiError.conflict('You already have an agency profile');
-  return safe(await repo.create({ ...data, owner: user._id, slug: await uniqueSlug(data.name) }));
+  const created = safe(await repo.create({ ...data, owner: user._id, slug: await uniqueSlug(data.name) }));
+  require('./notificationService').notifyStaff('agency:moderate', { type: 'agency_pending', title: 'New agency to verify', message: data.name, link: '/admin/agencies' });
+  return created;
 }
 
 async function getMine(user) { return safe(await getOwned(user)); }

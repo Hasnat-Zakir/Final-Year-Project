@@ -62,3 +62,6 @@ exports.applySecurity = (app) => {
 exports.apiLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 500, standardHeaders: true, legacyHeaders: false });
 exports.authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false,
   message: { success: false, message: 'Too many attempts, try again later' } });
+// Public contact form: a handful of messages per visitor every 15 minutes keeps spam out.
+exports.contactLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: process.env.NODE_ENV === 'test' ? 1000 : 6, standardHeaders: true, legacyHeaders: false,
+  message: { success: false, message: 'You have sent several messages already. Please try again in a few minutes.' } });

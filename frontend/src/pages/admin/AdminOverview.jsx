@@ -53,7 +53,9 @@ export default function AdminOverview({ blurb }) {
   return (
     <div className="max-w-5xl space-y-6">
       <h1 className="text-2xl">Overview</h1>
-      <section aria-label="Needs attention" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <section aria-label="Needs attention" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <Stat label="Trip bookings to confirm" value={q.pendingTripBookings ?? 0} to="/admin/trip-bookings" />
+        <Stat label="New messages" value={q.newMessages ?? 0} to="/admin/messages" />
         <Stat label="Payments to verify" value={q.pendingPayments} to="/admin/payments" />
         <Stat label="Properties pending" value={q.pendingProperties} to="/admin/properties" />
         <Stat label="Agencies pending" value={q.pendingAgencies} to="/admin/agencies" />

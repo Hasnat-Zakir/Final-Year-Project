@@ -13,6 +13,8 @@ const Payment = require('../models/Payment');
 const Review = require('../models/Review');
 const SosAlert = require('../models/SosAlert');
 const Trip = require('../models/Trip');
+const TripBooking = require('../models/TripBooking');
+const ContactMessage = require('../models/ContactMessage');
 const { toCsv } = require('../utils/csv');
 
 const cache = new NodeCache({ stdTTL: 60 });
@@ -31,7 +33,7 @@ async function overview() {
   if (hit) return hit;
   const since = new Date(Date.now() - 30 * DAY);
   const [usersByRole, newUsers, bookingsByStatus, stayByStatus, payByStatus, revenueByDay, bookingsByDay, topPackages,
-    destinations, regions, articles, posts, propertiesByVerification, agenciesByVerification, packages, trips, openSos, hiddenReviews] = await Promise.all([
+    destinations, regions, articles, posts, propertiesByVerification, agenciesByVerification, packages, trips, openSos, hiddenReviews, pendingTripBookings, newMessages] = await Promise.all([
     User.aggregate([{ $lookup: { from: 'roles', localField: 'role', foreignField: '_id', as: 'r' } }, { $group: { _id: { $first: '$r.name' }, n: { $sum: 1 } } }]).then((rows) => toMap(rows)),
     User.countDocuments({ createdAt: { $gte: since } }),
     groupCount(Booking, 'status'),
@@ -51,6 +53,7 @@ async function overview() {
     groupCount(Property, 'verification'), groupCount(Agency, 'verification'),
     TourPackage.countDocuments({ status: 'published' }), groupCount(Trip, 'status'),
     SosAlert.countDocuments({ status: { $ne: 'resolved' } }), Review.countDocuments({ status: 'hidden' }),
+    TripBooking.countDocuments({ status: 'pending' }), ContactMessage.countDocuments({ status: 'new' }),
   ]);
   const days = Array.from({ length: 30 }, (_, i) => new Date(Date.now() - (29 - i) * DAY).toISOString().slice(0, 10));
   const fill = (rows) => days.map((d) => ({ date: d, value: rows.find((r) => r._id === d)?.v || 0 }));
@@ -63,7 +66,7 @@ async function overview() {
     payments: { byStatus: payByStatus, verifiedRevenue: payByStatus.verified?.amount || 0 },
     queues: {
       pendingProperties: propertiesByVerification.pending || 0, pendingAgencies: agenciesByVerification.pending || 0,
-      pendingPayments: payByStatus.pending_verification?.count || 0, openSos, hiddenReviews,
+      pendingPayments: payByStatus.pending_verification?.count || 0, openSos, hiddenReviews, pendingTripBookings, newMessages,
     },
     series: { bookingsPerDay: fill(bookingsByDay), revenuePerDay: fill(revenueByDay) },
     topPackages,

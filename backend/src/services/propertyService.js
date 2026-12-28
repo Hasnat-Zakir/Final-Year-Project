@@ -70,7 +70,9 @@ async function getOwn(user, id) {
 async function create(user, data) {
   const payload = toPoint(data);
   payload.slug = await uniqueSlug(payload.name);
-  return present(await repo.create({ ...payload, owner: user._id }));
+  const created = present(await repo.create({ ...payload, owner: user._id }));
+  require('./notificationService').notifyStaff('property:moderate', { type: 'property_pending', title: 'New property to verify', message: payload.name, link: '/admin/properties' });
+  return created;
 }
 
 async function update(user, id, patch) {

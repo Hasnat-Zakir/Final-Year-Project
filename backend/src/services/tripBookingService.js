@@ -3,9 +3,8 @@ const TripBooking = require('../models/TripBooking');
 const TripRoute = require('../models/TripRoute');
 const Property = require('../models/Property');
 const budget = require('./budgetPlannerService');
-const { notify, notifyMany } = require('./notificationService');
+const { notify, notifyStaff } = require('./notificationService');
 const User = require('../models/User');
-const Role = require('../models/Role');
 const { parseDay, today } = require('../utils/dates');
 const { parsePagination, buildMeta } = require('../utils/pagination');
 const ApiError = require('../utils/ApiError');
@@ -77,12 +76,6 @@ const newReference = () => {
 const POP = [{ path: 'user', select: 'name email phone' }];
 const present = (tb) => { const o = tb.toObject ? tb.toObject() : tb; return { ...o, statusLabel: LABEL[o.status] }; };
 
-// Everyone who can moderate stays (admins and super admins) is told about a new trip booking.
-async function adminIds() {
-  const roles = await Role.find({ $or: [{ permissions: '*' }, { permissions: 'property:moderate' }] }).select('_id').lean();
-  return (await User.find({ role: { $in: roles.map((r) => r._id) }, status: 'active' }).select('_id').lean()).map((u) => u._id);
-}
-
 async function create(user, input) {
   const dup = await TripBooking.findOne({ user: user._id, clientToken: input.clientToken }).populate(POP);
   if (dup) return { ...present(dup), duplicate: true };
@@ -96,7 +89,7 @@ async function create(user, input) {
       lines: q.lines, buffer: q.buffer, total: q.total,
       stays: q.stays.map((s) => ({ firstNight: s.firstNight, lastNight: s.lastNight, checkIn: parseDay(s.checkIn), checkOut: parseDay(s.checkOut), property: s.property._id, propertyName: s.property.name })),
     });
-    notifyMany(await adminIds(), { type: 'trip_booking', title: 'New trip booking', message: `${reference} · ${q.route.name} · ${user.name}`, link: '/admin/trip-bookings' });
+    await notifyStaff('property:moderate', { type: 'trip_booking', title: 'New trip booking', message: `${reference} · ${q.route.name} · ${user.name}`, link: '/admin/trip-bookings' });
     return present(await TripBooking.findById(tb._id).populate(POP));
   } catch (e) {
     if (e.code === 11000) { // a parallel identical submit won the race: return its booking

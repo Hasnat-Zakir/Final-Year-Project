@@ -52,6 +52,7 @@ async function submit(user, bookingId, { method, transactionRef }, file) {
     });
     const o = payment.toObject(); delete o.receipt.key; delete o.activeRef;
     toAgencyOwner(b.agency, { type: 'payment_submitted', title: 'Payment awaiting verification', message: `PKR ${b.totalAmount} via ${method}, ref ${ref}`, link: '/agency/payments' });
+    require('./notificationService').notifyStaff('payment:verify:any', { type: 'payment_submitted', title: 'Payment awaiting verification', message: `PKR ${b.totalAmount} via ${method}, ref ${ref}`, link: '/admin/payments' });
     return o;
   } catch (e) {
     await privateStorage.remove(key);
