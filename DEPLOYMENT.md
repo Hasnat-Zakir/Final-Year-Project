@@ -232,6 +232,27 @@ Settings needed:
 
 After deploying, open `/robots.txt` and `/sitemap.xml` on your site, then submit the sitemap in Google Search Console.
 
+### Frontend on Render (instead of Vercel)
+
+The Vercel functions (`frontend/api/*`) only run on Vercel. On Render use the Node server `frontend/server.mjs`, which does the same server-side rendering, sitemap, 404 status and noindex headers.
+
+Create the frontend as a **Web Service** (not a Static Site):
+
+| Setting | Value |
+|---|---|
+| Root Directory | `frontend` |
+| Build Command | `npm install && npm run build` |
+| Start Command | `npm start` |
+| Health Check Path | `/health` |
+| `VITE_SITE_URL` | your frontend address, e.g. `https://gb-frontend.onrender.com` |
+| `API_URL` | your backend address, e.g. `https://gb-tourism-api.onrender.com` |
+| `VITE_API_URL` | same backend address (the browser calls the API directly) |
+| `VITE_SOCKET_URL` | same backend address |
+
+On the backend service set `CLIENT_URL` and `SITE_URL` to the frontend address. Because the two services are on different `onrender.com` addresses, also keep `COOKIE_SAMESITE=none` on the backend.
+
+Note: a free Render web service sleeps after 15 minutes without visitors. The first visit then takes about a minute, and a search-engine crawler may time out. A Static Site does not sleep, but it cannot do server-side rendering.
+
 ## Environment variable reference
 
 **Backend (Render):** `MONGO_URI`, `NODE_ENV`, `PORT` (set by Render), `CLIENT_URL` (several sites allowed, comma separated), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES`, `JWT_REFRESH_EXPIRES`, `COOKIE_SAMESITE`, `TRUST_PROXY`, `STORAGE_DRIVER`, `CLOUDINARY_URL`, `PRIVATE_STORAGE`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `OPEN_METEO_URL`, `OSRM_URL`, `PAYMENT_WINDOW_HOURS`.
