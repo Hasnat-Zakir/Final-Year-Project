@@ -52,14 +52,13 @@ export default function BookTrip() {
 
   const submit = async (e) => {
     e.preventDefault()
-    if (sending.current || !quote?.allAvailable || !phoneOk || !dateOk) return
+    if (sending.current || !quote || !phoneOk || !dateOk) return
     sending.current = true; setBusy(true); setErr(null)
     try {
       const r = await client.post('/trip-bookings', { ...base, startDate, travellers: Number(travellers), stays, phone: phone.trim(), note: note.trim(), clientToken: token.current })
       setDone(r.data)
     } catch (er) {
-      setErr({ message: er.message, details: er.details })
-      setStays((s) => ({ ...s })) // refresh the quote so the unavailable hotel shows
+      setErr({ message: er.message })
     } finally { sending.current = false; setBusy(false) }
   }
 
@@ -90,7 +89,6 @@ export default function BookTrip() {
   if (done) return <Success b={done} />
 
   const q = quote
-  const segFor = (night) => q?.segments.find((s) => night >= s.firstNight && night <= s.lastNight)
   return (
     <Shell>
       <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_22rem]">
@@ -100,7 +98,7 @@ export default function BookTrip() {
             <div className="grid gap-4 sm:grid-cols-3">
               <Input label="Start date" type="date" min={todayStr()} value={startDate} onChange={(e) => setStartDate(e.target.value)} required error={!dateOk ? 'Choose today or a later date' : ''} />
               <Input label="Travellers" type="number" min="1" max="50" value={travellers} onChange={(e) => setTravellers(e.target.value)} required />
-              <Input label="Rooms" value={q ? `${q.rooms} room${q.rooms > 1 ? 's' : ''}` : '-'} readOnly aria-readonly="true" className="[&_input]:bg-mist" />
+              <Input label="Rooms (estimate)" value={q ? `${q.rooms} room${q.rooms > 1 ? 's' : ''}` : '-'} readOnly aria-readonly="true" className="[&_input]:bg-mist" />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Your phone number" type="tel" inputMode="tel" autoComplete="tel" placeholder="+92 300 1234567" value={phone} onChange={(e) => setPhone(e.target.value)} required
@@ -121,23 +119,19 @@ export default function BookTrip() {
               <ol className="space-y-3">
                 {q.days.map((d, i) => {
                   const n = q.nights[i]
-                  const seg = n && segFor(n.night)
-                  const bad = seg && !seg.available
                   return (
                     <li key={d.day} className="rounded-xl border border-sand p-3">
                       <p className="font-semibold text-primary">Day {d.day} · {d.date} · {d.title}{d.km ? <span className="ml-2 text-xs font-normal text-ink/50">about {d.km} km by road</span> : null}</p>
                       {d.destinations.length > 0 && <p className="text-sm">Visit: {d.destinations.map((x) => x.name).join(', ')}</p>}
                       {n && (
                         <div className="mt-2 text-sm">
-                          <label htmlFor={`night-${n.night}`} className="font-medium">Night {n.night} hotel</label>
+                          <label htmlFor={`night-${n.night}`} className="font-medium">Night {n.night} hotel (your plan)</label>
                           {n.options.length ? (
                             <select id={`night-${n.night}`} value={n.stay?._id || ''} onChange={(e) => setStays({ ...stays, [n.night]: e.target.value })}
                               className="mt-1 w-full rounded-lg border border-sand bg-white px-3 py-2 text-sm">
                               {n.options.map((o) => <option key={o._id} value={o._id}>{o.name} ({niceLabel(o.type)}) · from {money(o.priceFrom)} a room</option>)}
                             </select>
                           ) : <p className="text-ink/60">No hotel listed nearby. You arrange this night yourself.</p>}
-                          {seg && !bad && <p className="mt-1 text-xs text-green-800">{seg.room.name} available · {seg.units} room{seg.units > 1 ? 's' : ''} · {money(seg.cost)} for {seg.nights} night{seg.nights > 1 ? 's' : ''}</p>}
-                          {bad && <p role="alert" className="mt-1 text-xs font-semibold text-red-700">Not available on these dates. Please choose another hotel above.</p>}
                         </div>
                       )}
                     </li>
@@ -156,24 +150,22 @@ export default function BookTrip() {
                 {q.lines.map((l) => (
                   <tr key={l.key} className="border-b border-sand align-top">
                     <td className="py-1.5">{l.label}
-                      <span className={`ml-1 inline-block rounded px-1.5 text-[10px] font-semibold ${l.estimate ? 'bg-amber-100 text-amber-800' : 'bg-mist text-primary'}`}>{l.estimate ? 'Estimate · not booked' : 'Requested · not confirmed'}</span></td>
+                      <span className="ml-1 inline-block rounded bg-amber-100 px-1.5 text-[10px] font-semibold text-amber-800">Estimate</span></td>
                     <td className="py-1.5 pl-2 text-right">{money(l.amount)}</td>
                   </tr>))}
                 <tr className="border-b border-sand"><td className="py-1.5">Safety buffer</td><td className="py-1.5 text-right">{money(q.buffer)}</td></tr>
                 <tr><td className="py-2 font-semibold">Total</td><td className="whitespace-nowrap py-2 text-right text-lg font-semibold">{money(q.total)}</td></tr>
               </tbody></table>
-              <p className="text-xs text-ink/70">Only the hotels are requested through this site. Transport, food and entry fees are estimates and are not booked. Payment is arranged directly with each property; there is no online payment.</p>
+              <p className="text-xs text-ink/70">All figures are estimates. Hotels, transport, food and entry fees are not booked through this site. Payment is arranged directly; there is no online payment.</p>
             </div>
           )}
           {err && (
             <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
               <p className="font-semibold">{err.message}</p>
-              {err.details?.map((d, i) => <p key={i}>{d.hotel}: nights {d.nights[0]}{d.nights[1] !== d.nights[0] ? `-${d.nights[1]}` : ''}</p>)}
             </div>
           )}
-          <Button type="submit" variant="accent" loading={busy} disabled={!q || qBusy || !q.allAvailable || !phoneOk || !dateOk} className="w-full !py-3">Confirm booking request</Button>
-          {q && !q.allAvailable && <p className="text-xs text-red-700">Choose another hotel for the nights marked unavailable to continue.</p>}
-          <p className="text-xs text-ink/60">Each hotel owner accepts or declines separately. Your trip is "Confirmed" only when every hotel has accepted.</p>
+          <Button type="submit" variant="accent" loading={busy} disabled={!q || qBusy || !phoneOk || !dateOk} className="w-full !py-3">Confirm booking request</Button>
+          <p className="text-xs text-ink/60">Our team reviews every request. Your trip is booked as soon as an administrator confirms it.</p>
         </aside>
       </form>
     </Shell>
@@ -197,14 +189,8 @@ function Success({ b }) {
         <h2 className="text-3xl">Booking request sent</h2>
         <p className="text-ink/80">Your reference number</p>
         <p className="font-mono text-3xl font-bold tracking-wider text-primary">{b.reference}</p>
-        <ul className="divide-y divide-sand rounded-xl border border-sand text-left text-sm">
-          {b.stays.map((s) => (
-            <li key={s.firstNight} className="flex items-center justify-between gap-3 p-3">
-              <span><strong>{s.propertyName}</strong><br /><span className="text-ink/60">night{s.lastNight > s.firstNight ? 's' : ''} {s.firstNight}{s.lastNight > s.firstNight ? `-${s.lastNight}` : ''}</span></span>
-              <StatusBadge status={s.status} label={s.statusLabel} />
-            </li>))}
-        </ul>
-        <p className="text-sm text-ink/70">Each hotel will accept or decline. Your trip becomes <strong>Confirmed</strong> when all of them accept. Payment is arranged directly with the property.</p>
+        <p className="text-sm text-ink/70">Status: <StatusBadge status={b.status} label="Waiting for admin confirmation" /></p>
+        <p className="text-sm text-ink/70">An administrator will review your request. As soon as it is confirmed you will see <strong>"Your trip is booked"</strong> in your account and get a notification.</p>
         <Link to="/dashboard/trip-bookings" className="btn-lift inline-block rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white">Track this booking</Link>
       </div>
     </Shell>

@@ -24,11 +24,11 @@ router.post('/trip-bookings', ...tourist, validate({ body: Joi.object({ ...trip,
   clientToken: Joi.string().trim().min(8).max(64).required(), phone: Joi.string().trim().pattern(/^[0-9+\-\s()]{7,20}$/).required(), note: Joi.string().trim().max(300).allow('') }) }),
 asyncHandler(async (req, res) => { const r = await svc.create(req.user, req.body); return r.duplicate ? ok(res, r) : created(res, r); }));
 router.get('/trip-bookings/mine', ...tourist, validate({ query: Joi.object({ page: Joi.number(), limit: Joi.number() }) }), asyncHandler(async (req, res) => { const r = await svc.listMine(req.user, req.query); ok(res, r.items, r.meta); }));
-router.get('/trip-bookings/manage', authenticate, can('property:moderate'), validate({ query: Joi.object({ page: Joi.number(), limit: Joi.number(), q: Joi.string().max(80), status: Joi.string().valid('pending', 'confirmed', 'needs_attention', 'cancelled', 'no_hotels') }) }),
+router.get('/trip-bookings/manage', authenticate, can('property:moderate'), validate({ query: Joi.object({ page: Joi.number(), limit: Joi.number(), q: Joi.string().max(80), status: Joi.string().valid('pending', 'confirmed', 'rejected', 'cancelled') }) }),
   asyncHandler(async (req, res) => { const r = await svc.listAll(req.query); ok(res, r.items, r.meta); }));
 router.get('/trip-bookings/:id', ...tourist, validate(id), asyncHandler(async (req, res) => ok(res, await svc.getMine(req.user, req.params.id))));
-router.patch('/trip-bookings/:id/stays/:index/replace', ...tourist, validate({ params: Joi.object({ id: oid.required(), index: Joi.number().integer().min(0).max(30).required() }), body: Joi.object({ property: oid.required() }) }),
-  asyncHandler(async (req, res) => ok(res, await svc.replaceStay(req.user, req.params.id, req.params.index, req.body.property))));
+router.patch('/trip-bookings/:id/confirm', authenticate, can('property:moderate'), validate({ ...id, body: Joi.object({ note: Joi.string().trim().max(500).allow('') }) }), asyncHandler(async (req, res) => ok(res, await svc.decide(req.user, req.params.id, 'confirmed', req.body.note))));
+router.patch('/trip-bookings/:id/reject', authenticate, can('property:moderate'), validate({ ...id, body: Joi.object({ note: Joi.string().trim().max(500).allow('') }) }), asyncHandler(async (req, res) => ok(res, await svc.decide(req.user, req.params.id, 'rejected', req.body.note))));
 router.patch('/trip-bookings/:id/cancel', ...tourist, validate(id), asyncHandler(async (req, res) => ok(res, await svc.cancel(req.user, req.params.id))));
 
 module.exports = router;

@@ -1,15 +1,13 @@
 const { Schema, model } = require('mongoose');
 
-// A booking request for a whole planner trip. Hotels are ordinary RoomBooking requests (so owners use their existing
-// screens); this record ties them together and keeps a snapshot of what the traveller was shown. The overall status is
-// derived from the hotel requests when read, so it can never go out of date.
+// A booking request for a whole planner trip. The only confirmation needed is the administrator's: the trip is
+// "pending" until an admin confirms (the tourist is then told the trip is booked) or rejects it.
+// Hotels, transport and the rest are the traveller's plan and estimates; they are not booked through the site.
 const staySchema = new Schema({
   firstNight: { type: Number, required: true }, lastNight: { type: Number, required: true }, // 1-based night numbers of the trip
   checkIn: { type: Date, required: true }, checkOut: { type: Date, required: true },
   property: { type: Schema.Types.ObjectId, ref: 'Property', required: true },
   propertyName: { type: String, required: true },
-  roomBooking: { type: Schema.Types.ObjectId, ref: 'RoomBooking', required: true },
-  history: { type: [{ propertyName: String, status: String, at: { type: Date, default: Date.now }, _id: false }], default: [] }, // hotels replaced earlier
 }, { _id: false });
 
 const tripBookingSchema = new Schema({
@@ -27,6 +25,9 @@ const tripBookingSchema = new Schema({
   lines: [{ key: String, label: String, amount: Number, note: String, estimate: Boolean, _id: false }], // snapshot of the server-calculated costs
   buffer: { type: Number, default: 0 }, total: { type: Number, required: true },
   stays: { type: [staySchema], default: [] },
+  status: { type: String, enum: ['pending', 'confirmed', 'rejected', 'cancelled'], default: 'pending', index: true },
+  adminNote: { type: String, trim: true, maxlength: 500, default: '' },
+  decidedBy: { type: Schema.Types.ObjectId, ref: 'User' }, decidedAt: Date,
   cancelledAt: Date,
 }, { timestamps: true });
 
