@@ -7,7 +7,8 @@ import ResourceForm, { toFormValues, toPayload } from '../../components/cms/Reso
 import { useToast } from '../../components/ui/Toast'
 import { fmtDate, money } from '../../constants/accommodation'
 
-const FIELDS = [
+export const PACKAGE_FIELDS = [
+
   { name: 'title', type: 'text', label: 'Package title', required: true },
   { name: 'summary', type: 'text', label: 'Short summary' },
   { name: 'description', type: 'html', label: 'Description (HTML)' },
@@ -21,6 +22,8 @@ const FIELDS = [
   { name: 'excluded', type: 'lines', label: 'Not included' },
   { name: 'itinerary', type: 'itinerary', label: 'Itinerary' },
 ]
+
+const FIELDS = PACKAGE_FIELDS
 
 export default function AgencyPackages() {
   const toast = useToast()

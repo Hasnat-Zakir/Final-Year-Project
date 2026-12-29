@@ -7,7 +7,7 @@ export default function DashboardLayout({ title, links }) {
   const { can } = useAuth()
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="border-b border-sand bg-white p-4 md:w-60 md:border-b-0 md:border-r">
+      <aside className="border-b border-sand bg-white p-4 md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:self-start md:overflow-y-auto md:border-b-0 md:border-r">
         <h2 className="mb-4 font-serif text-lg text-primary">{title}</h2>
         <nav className="flex gap-2 overflow-x-auto md:flex-col" aria-label={title}>
           {links.filter((l) => !l.perm || can(l.perm)).map((l) => (
@@ -15,7 +15,7 @@ export default function DashboardLayout({ title, links }) {
           ))}
         </nav>
       </aside>
-      <main className="flex-1 p-4 sm:p-6">
+      <main className="min-w-0 flex-1 p-4 sm:p-6">
         <div className="mb-2 flex justify-end"><NotificationBell basePath={links[0].to} /></div>
         <Outlet />
       </main>

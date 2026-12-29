@@ -183,6 +183,12 @@ describe('admin tour package management', () => {
     expect((await api('patch', `/packages/${p._id}/status`, admin, { status: 'draft' })).status).toBe(200);
     expect((await api('get', `/packages/${p.slug}`)).status).toBe(404);
     expect((await api('patch', `/packages/${p._id}/status`, admin, { status: 'bogus' })).status).toBe(400);
+    expect((await api('patch', `/packages/${p._id}/admin`, tourist, { title: 'x' })).status).toBe(403);
+    const ed = await api('patch', `/packages/${p._id}/admin`, admin, { title: 'Rama Edited', price: 51000, summary: 'Changed by admin' });
+    expect(ed.status).toBe(200);
+    expect(ed.body.data.price).toBe(51000);
+    expect((await api('get', `/packages/${p._id}/admin`, admin)).body.data.title).toBe('Rama Edited');
+    expect((await api('patch', `/packages/${p._id}/admin`, admin, { price: -5 })).status).toBe(400);
     expect((await api('delete', `/packages/${p._id}/admin`, tourist)).status).toBe(403);
     expect((await api('delete', `/packages/${p._id}/admin`, admin)).status).toBe(204);
   });

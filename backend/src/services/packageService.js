@@ -81,8 +81,9 @@ async function create(user, data) {
   return repo.create({ ...data, ...d, itinerary: withDays(data.itinerary), agency: agency._id, slug: await uniqueSlug(data.title), availableSeats: data.maxCapacity, status: 'draft' });
 }
 
-async function update(user, id, patch) {
-  const { pkg } = await owned(user, id);
+const update = async (user, id, patch) => applyUpdate((await owned(user, id)).pkg, id, patch);
+
+async function applyUpdate(pkg, id, patch) {
   const booked = pkg.maxCapacity - pkg.availableSeats;
   const payload = { ...patch };
   delete payload.maxCapacity;
@@ -144,6 +145,16 @@ async function adminSetStatus(id, status) {
   return repo.update(id, { status });
 }
 
+async function adminGet(id) {
+  const pkg = await repo.findById(id);
+  if (!pkg) throw ApiError.notFound('Package not found');
+  return pkg;
+}
+
+async function adminUpdate(id, patch) {
+  return applyUpdate(await adminGet(id), id, patch);
+}
+
 async function adminRemove(id) {
   const pkg = await repo.findById(id);
   if (!pkg) throw ApiError.notFound('Package not found');
@@ -151,4 +162,4 @@ async function adminRemove(id) {
   await repo.remove(id);
 }
 
-module.exports = { listManage, adminSetStatus, adminRemove, listPublic, getPublic, listOwn, getOwn, create, update, setPublished, remove };
+module.exports = { adminGet, adminUpdate, listManage, adminSetStatus, adminRemove, listPublic, getPublic, listOwn, getOwn, create, update, setPublished, remove };
