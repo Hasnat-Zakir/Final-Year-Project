@@ -167,3 +167,23 @@ describe('tour packages', () => {
     expect((await api('delete', `/agency/me/packages/${p._id}`, ag1)).status).toBe(204);
   });
 });
+
+describe('admin tour package management', () => {
+  test('admin sees every package (including drafts), can hide, publish and delete; others cannot', async () => {
+    const p = (await api('post', '/agency/me/packages', ag1, pkgBody({ title: 'Rama Admin Test' }))).body.data;
+    expect((await api('get', '/packages/manage', tourist)).status).toBe(403);
+    expect((await api('get', '/packages/manage', ag1)).status).toBe(403);
+    const list = await api('get', '/packages/manage?q=Rama%20Admin', admin);
+    expect(list.status).toBe(200);
+    expect(list.body.data.map((x) => x.title)).toContain('Rama Admin Test');
+    expect(list.body.data[0].agency.name).toBe('Karakoram Tours');
+    expect((await api('get', '/packages/manage?status=published', admin)).body.data.map((x) => x.title)).not.toContain('Rama Admin Test');
+    expect((await api('patch', `/packages/${p._id}/status`, admin, { status: 'published' })).status).toBe(200);
+    expect((await api('get', `/packages/${p.slug}`)).status).toBe(200);
+    expect((await api('patch', `/packages/${p._id}/status`, admin, { status: 'draft' })).status).toBe(200);
+    expect((await api('get', `/packages/${p.slug}`)).status).toBe(404);
+    expect((await api('patch', `/packages/${p._id}/status`, admin, { status: 'bogus' })).status).toBe(400);
+    expect((await api('delete', `/packages/${p._id}/admin`, tourist)).status).toBe(403);
+    expect((await api('delete', `/packages/${p._id}/admin`, admin)).status).toBe(204);
+  });
+});

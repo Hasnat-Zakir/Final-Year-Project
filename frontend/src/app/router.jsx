@@ -39,6 +39,7 @@ const StayDetail = lazy(() => import('../pages/public/StayPages').then((m) => ({
 const HotelProperties = lazy(() => import('../pages/hotel/HotelProperties'))
 const RoomBookings = lazy(() => import('../pages/hotel/RoomBookings'))
 const PropertyModeration = lazy(() => import('../pages/admin/PropertyModeration'))
+const PackageModeration = lazy(() => import('../pages/admin/PackageModeration'))
 const AgencyList = lazy(() => import('../pages/public/AgencyPages').then((m) => ({ default: m.AgencyList })))
 const AgencyDetail = lazy(() => import('../pages/public/AgencyPages').then((m) => ({ default: m.AgencyDetail })))
 const PackageList = lazy(() => import('../pages/public/PackagePages').then((m) => ({ default: m.PackageList })))
@@ -86,6 +87,7 @@ const links = {
     { to: '/admin/culture-categories', label: 'Culture categories', perm: 'content:manage' },
     { to: '/admin/culture', label: 'Cultural content', perm: 'content:manage' },
     { to: '/admin/properties', label: 'Property verification', perm: 'property:moderate' },
+    { to: '/admin/packages', label: 'Tour packages', perm: 'package:moderate' },
     { to: '/admin/trip-bookings', label: 'Trip bookings', perm: 'property:moderate' },
     { to: '/admin/messages', label: 'Messages', perm: 'content:manage' },
     { to: '/admin/reviews', label: 'Review moderation', perm: 'review:moderate' },
@@ -140,6 +142,7 @@ const dash = (path, role, title, blurb) => (
       {path === '/admin' && <>
         <Route element={<RoleRoute perm="review:moderate" />}><Route path="reviews" element={<ReviewModeration />} /></Route>
         <Route element={<RoleRoute perm="agency:moderate" />}><Route path="agencies" element={<AgencyVerification />} /></Route>
+        <Route element={<RoleRoute perm="package:moderate" />}><Route path="packages" element={<PackageModeration />} /></Route>
         <Route element={<RoleRoute perm="property:moderate" />}><Route path="properties" element={<PropertyModeration />} /><Route path="trip-bookings" element={<TripBookings mode="admin" />} /></Route>
         <Route element={<RoleRoute perm="content:manage" />}>
           <Route path="homepage" element={<HomepageBuilderPage />} />

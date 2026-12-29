@@ -43,6 +43,8 @@ exports.vehicleUpdate = { ...idP, body: Joi.object(vehicleFields).min(1) };
 exports.pkgCreate = { body: Joi.object(makeRequired(pkgFields, ['title', 'price', 'departureDate', 'returnDate', 'maxCapacity'])) };
 exports.pkgUpdate = { ...idP, body: Joi.object(pkgFields).min(1) };
 exports.pkgPublish = { ...idP, body: Joi.object({ published: Joi.boolean().required() }) };
+exports.pkgManage = { query: Joi.object({ page: Joi.number(), limit: Joi.number(), q: Joi.string().max(80), status: Joi.string().valid('draft', 'published') }) };
+exports.pkgStatus = { ...idP, body: Joi.object({ status: Joi.string().valid('draft', 'published').required() }) };
 exports.pkgList = { query: Joi.object({
   page: Joi.number(), limit: Joi.number(), sort: Joi.string(), q: Joi.string().max(80), destination: Joi.string().max(100), agency: Joi.string().max(120),
   minPrice: Joi.number().min(0), maxPrice: Joi.number().min(0), from: day, to: day,

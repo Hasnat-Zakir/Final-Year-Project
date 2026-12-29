@@ -43,4 +43,7 @@ exports.ownPackage = asyncHandler(async (req, res) => ok(res, await pkgSvc.getOw
 exports.createPackage = asyncHandler(async (req, res) => created(res, await pkgSvc.create(req.user, req.body)));
 exports.updatePackage = asyncHandler(async (req, res) => ok(res, await pkgSvc.update(req.user, req.params.id, req.body)));
 exports.publishPackage = asyncHandler(async (req, res) => ok(res, await pkgSvc.setPublished(req.user, req.params.id, req.body.published)));
+exports.managePackages = asyncHandler(async (req, res) => page(res, await pkgSvc.listManage(req.query)));
+exports.adminPackageStatus = asyncHandler(async (req, res) => ok(res, await pkgSvc.adminSetStatus(req.params.id, req.body.status)));
+exports.adminRemovePackage = asyncHandler(async (req, res) => { await pkgSvc.adminRemove(req.params.id); noContent(res); });
 exports.removePackage = asyncHandler(async (req, res) => { await pkgSvc.remove(req.user, req.params.id); noContent(res); });

@@ -15,6 +15,10 @@ router.get('/agencies/manage/:id', ...moderator, validate(v.idP), c.manageGet);
 router.patch('/agencies/:id/verify', ...moderator, validate(v.verify), c.verify);
 router.get('/agencies/:id/documents/:docId', ...moderator, validate(v.docModerator), c.openDocModerator);
 router.get('/agencies/:slug', validate(v.slugP), c.getAgency);
+const pkgModerator = [authenticate, can('package:moderate')];
+router.get('/packages/manage', ...pkgModerator, validate(v.pkgManage), c.managePackages);
+router.patch('/packages/:id/status', ...pkgModerator, validate(v.pkgStatus), c.adminPackageStatus);
+router.delete('/packages/:id/admin', ...pkgModerator, validate(v.idP), c.adminRemovePackage);
 router.get('/packages', validate(v.pkgList), c.listPackages);
 router.get('/packages/:slug', validate(v.slugP), c.getPackage);
 

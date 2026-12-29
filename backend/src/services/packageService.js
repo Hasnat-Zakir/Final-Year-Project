@@ -123,4 +123,32 @@ async function remove(user, id) {
   await repo.remove(id);
 }
 
-module.exports = { listPublic, getPublic, listOwn, getOwn, create, update, setPublished, remove };
+// ---- admin moderation ----
+async function listManage(query) {
+  const p = parsePagination(query, { defaultSort: '-createdAt' });
+  const filter = {};
+  if (query.status) filter.status = query.status;
+  if (query.q) filter.title = { $regex: String(query.q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+  const { items, total } = await repo.list({ filter, ...p, select: '-description -itinerary', populate: [{ path: 'agency', select: 'name slug verification' }] });
+  return { items, meta: buildMeta(total, p) };
+}
+
+async function adminSetStatus(id, status) {
+  const pkg = await repo.findById(id);
+  if (!pkg) throw ApiError.notFound('Package not found');
+  if (status === 'published') {
+    const agency = await agencies.findById(pkg.agency);
+    if (!agency || agency.verification !== 'approved') throw ApiError.badRequest('The agency is not verified, so this package cannot be published');
+    if (pkg.departureDate < today()) throw ApiError.badRequest('Departure date has passed');
+  }
+  return repo.update(id, { status });
+}
+
+async function adminRemove(id) {
+  const pkg = await repo.findById(id);
+  if (!pkg) throw ApiError.notFound('Package not found');
+  if (pkg.availableSeats !== pkg.maxCapacity) throw ApiError.conflict('This package has booked seats. Unpublish it instead of deleting.');
+  await repo.remove(id);
+}
+
+module.exports = { listManage, adminSetStatus, adminRemove, listPublic, getPublic, listOwn, getOwn, create, update, setPublished, remove };
