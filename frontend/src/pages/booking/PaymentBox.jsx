@@ -44,6 +44,7 @@ export default function PaymentBox({ booking, onDone }) {
       <div><label className="mb-1 block text-sm font-medium">Receipt screenshot (image or PDF, max 8 MB)</label>
         <input type="file" accept="image/*,application/pdf" required onChange={(e) => setFile(e.target.files[0])} className="text-sm" /></div>
       <Button type="submit" loading={busy} disabled={!method || !file}>Submit payment</Button>
+      {(!method || !file) && <p className="text-xs text-ink/60">To continue: {[!method && 'choose a payment method', !file && 'upload your receipt'].filter(Boolean).join(' and ')}.</p>}
     </form>
   )
 }

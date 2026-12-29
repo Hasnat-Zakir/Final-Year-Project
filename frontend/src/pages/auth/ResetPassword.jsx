@@ -20,6 +20,7 @@ export default function ResetPassword() {
           <Input label="Confirm new password" name="confirmPassword" type="password" autoComplete="new-password" value={f.values.confirmPassword} onChange={f.onChange} error={f.errors.confirmPassword} required />
           {f.formError && <p role="alert" className="text-sm text-red-700">{f.formError}</p>}
           <Button type="submit" loading={f.submitting} disabled={!token} className="w-full">Update password</Button>
+          {!token && <p role="alert" className="text-sm text-red-700">This reset link is incomplete or expired. Please request a new password reset email.</p>}
         </form>
       )}
     </AuthShell>

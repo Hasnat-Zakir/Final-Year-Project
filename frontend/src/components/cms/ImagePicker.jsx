@@ -56,6 +56,7 @@ function LinkForm({ onPick }) {
         <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=..." className="mt-1 w-full rounded-lg border border-sand px-3 py-2 text-sm" />
       </label>
       <Button type="submit" variant="outline" disabled={!ok}>Use link</Button>
+      {!ok && <p className="w-full text-xs text-ink/60">{url.trim() ? 'This is not a full link. It must start with http:// or https://' : 'Paste a link above to enable this button.'}</p>}
     </form>
   )
 }

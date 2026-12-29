@@ -66,6 +66,7 @@ export default function ContactWidget() {
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.website} onChange={set('website')} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
               {err && <p role="alert" className="text-xs text-red-700">{err}</p>}
               <button type="submit" disabled={busy || (!f.email && !f.phone)} className="btn-lift flex w-full items-center justify-center gap-2 rounded-full bg-primary py-2.5 text-sm font-semibold text-white disabled:opacity-60"><FiSend size={16} />{busy ? 'Sending…' : 'Send message'}</button>
+              {!f.email && !f.phone && <p className="text-xs text-ink/60">Please add your email or phone number so we can reply.</p>}
             </form>
           )}
         </div>

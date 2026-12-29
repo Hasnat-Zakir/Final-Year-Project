@@ -34,6 +34,7 @@ export default function BookTrip() {
   const [done, setDone] = useState(null)
   const token = useRef(newToken())
   const sending = useRef(false)
+  const [tried, setTried] = useState(false)
 
   const isTourist = user?.role?.name === 'tourist'
   const dateOk = startDate >= todayStr()
@@ -52,7 +53,10 @@ export default function BookTrip() {
 
   const submit = async (e) => {
     e.preventDefault()
-    if (sending.current || !quote || !phoneOk || !dateOk) return
+    if (sending.current) return
+    setTried(true)
+    if (!phoneOk) { document.querySelector('input[type="tel"]')?.focus(); return }
+    if (!quote || !dateOk) return
     sending.current = true; setBusy(true); setErr(null)
     try {
       const r = await client.post('/trip-bookings', { ...base, startDate, travellers: Number(travellers), stays, phone: phone.trim(), note: note.trim(), clientToken: token.current })
@@ -102,7 +106,7 @@ export default function BookTrip() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Your phone number" type="tel" inputMode="tel" autoComplete="tel" placeholder="+92 300 1234567" value={phone} onChange={(e) => setPhone(e.target.value)} required
-                error={phone && !phoneOk ? 'Enter a valid phone number' : ''} />
+                error={(phone || tried) && !phoneOk ? (phone ? 'Enter a valid phone number' : 'Please enter your phone number so the team can reach you') : ''} />
               <div><label htmlFor="bt-note" className="mb-1 block text-sm font-medium">Note for the hotels <span className="font-normal text-ink/50">(optional)</span></label>
                 <textarea id="bt-note" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-lg border border-sand bg-white px-3 py-2 text-sm" /></div>
             </div>
@@ -164,7 +168,8 @@ export default function BookTrip() {
               <p className="font-semibold">{err.message}</p>
             </div>
           )}
-          <Button type="submit" variant="accent" loading={busy} disabled={!q || qBusy || !phoneOk || !dateOk} className="w-full !py-3">Confirm booking request</Button>
+          <Button type="submit" variant="accent" loading={busy} disabled={!q || qBusy || !dateOk} className="w-full !py-3">Confirm booking request</Button>
+          {(!q || qBusy || !dateOk) && <p role="status" className="text-xs text-red-700">{!dateOk ? 'Choose today or a later start date.' : qErr ? `Cannot confirm yet: ${qErr}` : 'Calculating your price, please wait a moment…'}</p>}
           <p className="text-xs text-ink/60">Our team reviews every request. Your trip is booked as soon as an administrator confirms it.</p>
         </aside>
       </form>
