@@ -25,7 +25,7 @@ export default function Footer() {
       <footer className="mt-20 bg-navy text-sm text-white/70">
         <div className="container-page grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
-            <img src={s.logo || '/logo.png'} alt={s.siteName} className="h-28 w-auto rounded-2xl bg-white object-contain px-3 py-2" />
+            <img src={s.logo || '/logo.png'} alt={s.siteName} className="h-32 w-auto object-contain" />
             {(s.description || s.slogan) && <p className="mt-3 max-w-md leading-relaxed">{s.description || s.slogan}</p>}
             {social.length > 0 && (
               <div className="mt-6 flex gap-3">
