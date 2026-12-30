@@ -98,7 +98,13 @@ export default function MobileDrawer({ open, onClose, returnFocusTo }) {
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="shrink-0">
             <div className="flex h-[72px] items-center justify-between bg-white px-4">
-              <Link to="/" onClick={onClose} aria-label="Home"><img src={settings.logo || '/logo.png'} alt="GB Tourism, Gilgit-Baltistan" className="h-14 w-auto object-contain" /></Link>
+              <Link to="/" onClick={onClose} aria-label="Home" className="flex min-w-0 items-center gap-2.5">
+                <img src={settings.logo || '/logo.png'} alt="GB Tourism, Gilgit-Baltistan" className="h-14 w-auto shrink-0 object-contain" />
+                <span className="min-w-0">
+                  <span className="block font-serif text-[17px] font-bold leading-tight text-[#14243A]">Gilgit-Baltistan</span>
+                  <span className="block font-serif text-[15px] italic leading-tight text-[#B7791F]">Tourism &amp; Culture</span>
+                </span>
+              </Link>
               <button ref={closeBtn} type="button" onClick={onClose} aria-label="Close menu"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F1ECE1] text-[#14243A] transition hover:bg-[#E6DFCF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2B33D]">
                 <LuX size={22} />
@@ -106,10 +112,6 @@ export default function MobileDrawer({ open, onClose, returnFocusTo }) {
             </div>
             <div className="relative h-[190px] overflow-hidden bg-[#14243A]">
               <DrawerPhotos />
-            </div>
-            <div className="bg-[#14243A] px-5 py-3">
-              <p className="font-serif text-[21px] font-bold leading-tight text-white">Gilgit-Baltistan</p>
-              <p className="font-serif text-base italic text-[#F2B33D]">Tourism &amp; Culture</p>
             </div>
           </div>
 
