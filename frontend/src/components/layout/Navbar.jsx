@@ -93,8 +93,7 @@ export default function Navbar() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:bg-white focus:p-2">Skip to content</a>
       <div className="container-page flex h-[72px] items-center justify-between gap-6">
         <Link to="/" className={`flex shrink-0 items-center gap-2.5 font-serif text-lg font-semibold leading-tight ${overlay ? 'text-white' : 'text-primary'}`}>
-          <img src={settings.logo || '/logo-emblem.png'} alt="" className="h-11 w-auto max-w-[5rem] object-contain" />
-          <span className="max-w-[14rem]">{settings.siteName}</span>
+          <img src={settings.logo || '/logo.png'} alt={settings.siteName} className={`h-14 w-auto object-contain sm:h-16 ${overlay ? 'rounded-xl bg-white/90 px-2 py-0.5' : ''}`} />
         </Link>
         <nav className="hidden items-center gap-5 lg:flex" aria-label="Main">
           {menu.map((m) => m.group ? <Dropdown key={'g-' + m.group} entry={m} tone={tone} pathname={pathname} /> : (
