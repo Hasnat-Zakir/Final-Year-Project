@@ -26,6 +26,13 @@ const tripBookingSchema = new Schema({
   buffer: { type: Number, default: 0 }, total: { type: Number, required: true },
   stays: { type: [staySchema], default: [] },
   status: { type: String, enum: ['pending', 'confirmed', 'rejected', 'cancelled'], default: 'pending', index: true },
+  // Proof of payment the tourist sent before requesting: which account was used, the transaction ID and a screenshot.
+  payment: {
+    amount: Number, // the 20% advance the tourist was asked to send
+    method: String, transactionRef: { type: String, trim: true, maxlength: 40 },
+    accountSnapshot: { accountTitle: String, accountNumber: String, bankName: String, iban: String, _id: false },
+    receipt: { key: String, mimeType: String, size: Number, _id: false },
+  },
   adminNote: { type: String, trim: true, maxlength: 500, default: '' },
   decidedBy: { type: Schema.Types.ObjectId, ref: 'User' }, decidedAt: Date,
   cancelledAt: Date,

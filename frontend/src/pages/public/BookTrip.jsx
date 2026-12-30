@@ -7,6 +7,8 @@ import Input from '../../components/ui/Input'
 import Skeleton from '../../components/ui/Skeleton'
 import { money, niceLabel } from '../../constants/accommodation'
 import { StatusBadge } from '../booking/TripBookings'
+import useFetch from '../../hooks/useFetch'
+import { METHOD_LABEL } from '../../constants/booking'
 
 const todayStr = () => new Date().toISOString().slice(0, 10)
 const addDaysStr = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10)
@@ -35,6 +37,14 @@ export default function BookTrip() {
   const token = useRef(newToken())
   const sending = useRef(false)
   const [tried, setTried] = useState(false)
+  // Payment proof: where the tourist sent money, the transaction ID and a screenshot of the transfer.
+  const { data: accounts } = useFetch('/payment-methods')
+  const payNeeded = !!accounts?.length
+  const [method, setMethod] = useState('')
+  const [txRef, setTxRef] = useState('')
+  const [proof, setProof] = useState(null)
+  const payMissing = payNeeded ? [!method && 'choose the account you paid', txRef.trim().length < 4 && 'enter the transaction ID', !proof && 'attach the payment screenshot'].filter(Boolean) : []
+  const account = accounts?.find((x) => x.type === method)
 
   const isTourist = user?.role?.name === 'tourist'
   const dateOk = startDate >= todayStr()
@@ -57,9 +67,13 @@ export default function BookTrip() {
     setTried(true)
     if (!phoneOk) { document.querySelector('input[type="tel"]')?.focus(); return }
     if (!quote || !dateOk) return
+    if (payMissing.length) { document.getElementById('payment-box')?.scrollIntoView({ block: 'center' }); return }
     sending.current = true; setBusy(true); setErr(null)
     try {
-      const r = await client.post('/trip-bookings', { ...base, startDate, travellers: Number(travellers), stays, phone: phone.trim(), note: note.trim(), clientToken: token.current })
+      const fd = new FormData()
+      Object.entries({ ...base, startDate, travellers: Number(travellers), phone: phone.trim(), note: note.trim(), clientToken: token.current, stays: JSON.stringify(stays) }).forEach(([k, v]) => fd.append(k, String(v)))
+      if (payNeeded) { fd.append('method', method); fd.append('transactionRef', txRef.trim()); fd.append('file', proof) }
+      const r = await client.post('/trip-bookings', fd)
       setDone(r.data)
     } catch (er) {
       setErr({ message: er.message })
@@ -95,7 +109,7 @@ export default function BookTrip() {
   const q = quote
   return (
     <Shell>
-      <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
           <section className="card space-y-4 p-5">
             <h2 className="text-xl">Your trip details</h2>
@@ -160,7 +174,35 @@ export default function BookTrip() {
                 <tr className="border-b border-sand"><td className="py-1.5">Safety buffer</td><td className="py-1.5 text-right">{money(q.buffer)}</td></tr>
                 <tr><td className="py-2 font-semibold">Total</td><td className="whitespace-nowrap py-2 text-right text-lg font-semibold">{money(q.total)}</td></tr>
               </tbody></table>
-              <p className="text-xs text-ink/70">All figures are estimates. Hotels, transport, food and entry fees are not booked through this site. Payment is arranged directly; there is no online payment.</p>
+              <p className="text-xs text-ink/70">All figures are estimates. Hotels, transport, food and entry fees are not booked through this site. Payment is made by you through a bank or mobile-wallet transfer and checked by our team; there is no online card payment.</p>
+            </div>
+          )}
+          {payNeeded && (
+            <div id="payment-box" className={`card space-y-3 p-5 ${tried && payMissing.length ? 'ring-2 ring-red-300' : ''}`}>
+              <h2 className="text-xl">Payment</h2>
+              {q && (
+                <div className="rounded-xl bg-amber-50 p-3 text-center ring-1 ring-amber-200">
+                  <p className="text-xs text-amber-900/80">To confirm your request, send {q.advancePercent}% of the estimated total ({money(q.total)})</p>
+                  <p className="text-2xl font-bold text-amber-900">{money(q.advance)}</p>
+                </div>
+              )}
+              <p className="text-sm text-ink/80">Send exactly this amount to one of these accounts, then enter the transaction ID and attach a screenshot of the transfer. <strong>Never share your PIN, OTP or card details.</strong></p>
+              <div className="space-y-2">{accounts.map((x) => (
+                <label key={x.type} className={`block cursor-pointer rounded-xl border p-3 text-sm ${method === x.type ? 'border-primary bg-mist' : 'border-sand'}`}>
+                  <span className="flex items-center gap-2 font-semibold"><input type="radio" name="pay-method" value={x.type} checked={method === x.type} onChange={() => setMethod(x.type)} />{METHOD_LABEL[x.type]}</span>
+                  <span className="mt-1 block pl-6 text-ink/80">Account title: <strong>{x.accountTitle}</strong></span>
+                  <span className="block pl-6 text-ink/80">{x.type === 'bank_transfer' ? 'Account number' : 'Mobile number'}: <strong>{x.accountNumber}</strong></span>
+                  {x.bankName && <span className="block pl-6 text-ink/80">Bank: {x.bankName}{x.branch ? `, ${x.branch}` : ''}</span>}
+                  {x.iban && <span className="block pl-6 text-ink/80">IBAN: {x.iban}</span>}
+                  {x.instructions && <span className="block pl-6 text-xs text-ink/60">{x.instructions}</span>}
+                  {x.qrImage && method === x.type && <img src={x.qrImage} alt={`${METHOD_LABEL[x.type]} QR code`} className="mt-2 ml-6 h-28 w-28" />}
+                </label>))}</div>
+              <Input label="Transaction ID" value={txRef} onChange={(e) => setTxRef(e.target.value)} placeholder="e.g. 12345678901" required />
+              <div>
+                <label htmlFor="pay-proof" className="mb-1 block text-sm font-medium">Payment screenshot (image or PDF, max 8 MB)</label>
+                <input id="pay-proof" type="file" accept="image/*,application/pdf" onChange={(e) => setProof(e.target.files[0] || null)} className="text-sm" />
+              </div>
+              {tried && payMissing.length > 0 && <p role="alert" className="text-sm text-red-700">Before confirming, please {payMissing.length > 1 ? `${payMissing.slice(0, -1).join(', ')} and ${payMissing[payMissing.length - 1]}` : payMissing[0]}.</p>}
             </div>
           )}
           {err && (

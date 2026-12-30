@@ -8,8 +8,14 @@ const User = require('../models/User');
 const { parseDay, today } = require('../utils/dates');
 const { parsePagination, buildMeta } = require('../utils/pagination');
 const ApiError = require('../utils/ApiError');
+const methodSvc = require('./paymentMethodService');
+const privateStorage = require('../storage/privateStorage');
+const { validateDocument } = require('../utils/documentUpload');
+const { hasPermission } = require('../middlewares/auth');
 
 const DAY = 86400000;
+const ADVANCE_PERCENT = 20; // the share of the estimated total the tourist sends up front to confirm the request
+const advanceFor = (total) => Math.round((total * ADVANCE_PERCENT) / 100);
 const addDays = (d, n) => new Date(d.getTime() + n * DAY);
 const iso = (d) => d.toISOString().slice(0, 10);
 const LABEL = { pending: 'Waiting for admin confirmation', confirmed: 'Confirmed - your trip is booked', rejected: 'Not approved', cancelled: 'Cancelled' };
@@ -64,7 +70,7 @@ async function quote(input) {
     nights: nights.map((n, i) => ({ night: n.night, date: iso(addDays(start, n.night - 1)), near: n.near, stay: tier.nights[i].stay,
       options: n.options.map((o) => ({ _id: o._id, name: o.name, slug: o.slug, type: o.type, priceFrom: o.priceFrom, region: o.region?.name })) })),
     stays: stays.map((s) => ({ firstNight: s.firstNight, lastNight: s.lastNight, nights: s.nights, checkIn: iso(s.checkIn), checkOut: iso(s.checkOut), property: { _id: s.property._id, name: s.property.name, slug: s.property.slug } })),
-    lines, buffer: tier.buffer, total: tier.total, settingsNote: settings.note,
+    lines, buffer: tier.buffer, total: tier.total, advancePercent: ADVANCE_PERCENT, advance: advanceFor(tier.total), settingsNote: settings.note,
   };
 }
 
@@ -74,24 +80,47 @@ const newReference = () => {
 };
 
 const POP = [{ path: 'user', select: 'name email phone' }];
-const present = (tb) => { const o = tb.toObject ? tb.toObject() : tb; return { ...o, statusLabel: LABEL[o.status] }; };
+// The receipt's storage key is never sent to the browser; hasReceipt tells the page it can offer the screenshot.
+const present = (tb) => {
+  const o = tb.toObject ? tb.toObject() : { ...tb };
+  const pay = o.payment?.method ? { ...o.payment, hasReceipt: !!o.payment.receipt?.key } : undefined;
+  if (pay) delete pay.receipt;
+  delete o.payment;
+  return { ...o, ...(pay && { payment: pay }), statusLabel: LABEL[o.status] };
+};
 
-async function create(user, input) {
+async function create(user, input, file) {
   const dup = await TripBooking.findOne({ user: user._id, clientToken: input.clientToken }).populate(POP);
   if (dup) return { ...present(dup), duplicate: true };
   const q = await quote(input);
   const reference = newReference();
+
+  // If the admin has set up payment accounts, the tourist must say which one they paid and attach the screenshot.
+  let payment; let key;
+  const accounts = await methodSvc.listPublic();
+  if (accounts.length) {
+    if (!input.method) throw ApiError.badRequest('Choose the account you sent the payment to');
+    if (!input.transactionRef) throw ApiError.badRequest('Enter the transaction ID of your payment');
+    if (!file) throw ApiError.badRequest('Upload a screenshot of your payment before confirming');
+    const m = await methodSvc.getEnabled(input.method);
+    const ref = input.transactionRef.trim().toUpperCase();
+    if (await TripBooking.exists({ 'payment.method': input.method, 'payment.transactionRef': ref, status: { $ne: 'cancelled' } })) throw ApiError.conflict('This transaction ID has already been used for another booking');
+    const { data, ext, mimeType } = await validateDocument(file.buffer);
+    key = await privateStorage.save(data, ext);
+    payment = { amount: q.advance, method: input.method, transactionRef: ref, accountSnapshot: { accountTitle: m.accountTitle, accountNumber: m.accountNumber, bankName: m.bankName, iban: m.iban }, receipt: { key, mimeType, size: data.length } };
+  }
   try {
     const tb = await TripBooking.create({
       reference, user: user._id, clientToken: input.clientToken, routeName: q.route.name, routeSlug: q.route.slug, style: q.style, styleLabel: q.styleLabel, arrival: q.arrival,
       startDate: parseDay(q.startDate), endDate: parseDay(q.endDate), travellers: input.travellers, rooms: q.rooms, phone: input.phone, note: input.note || '',
       days: q.days.map((d) => ({ title: d.title, km: d.km, note: d.note, destinations: d.destinations.map((x) => x.name) })),
-      lines: q.lines, buffer: q.buffer, total: q.total,
+      lines: q.lines, buffer: q.buffer, total: q.total, ...(payment && { payment }),
       stays: q.stays.map((s) => ({ firstNight: s.firstNight, lastNight: s.lastNight, checkIn: parseDay(s.checkIn), checkOut: parseDay(s.checkOut), property: s.property._id, propertyName: s.property.name })),
     });
     await notifyStaff('property:moderate', { type: 'trip_booking', title: 'New trip booking', message: `${reference} · ${q.route.name} · ${user.name}`, link: '/admin/trip-bookings' });
     return present(await TripBooking.findById(tb._id).populate(POP));
   } catch (e) {
+    if (key) await privateStorage.remove(key);
     if (e.code === 11000) { // a parallel identical submit won the race: return its booking
       const winner = await TripBooking.findOne({ user: user._id, clientToken: input.clientToken }).populate(POP);
       if (winner) return { ...present(winner), duplicate: true };
@@ -149,4 +178,13 @@ async function listAll(query) {
   return { items: items.map(present), meta: buildMeta(total, p) };
 }
 
-module.exports = { quote, create, getMine, listMine, decide, cancel, listAll };
+// The payment screenshot: visible to the tourist who sent it and to staff who confirm trips.
+async function openReceipt(user, id) {
+  const tb = await TripBooking.findById(id);
+  const allowed = tb && (String(tb.user) === String(user._id) || hasPermission(user, 'property:moderate'));
+  const r = tb?.payment?.receipt;
+  if (!allowed || !r?.key || !(await privateStorage.exists(r.key))) throw ApiError.notFound('Payment screenshot not found');
+  return { stream: await privateStorage.stream(r.key), mimeType: r.mimeType, name: `payment-${tb.reference}` };
+}
+
+module.exports = { openReceipt, quote, create, getMine, listMine, decide, cancel, listAll };

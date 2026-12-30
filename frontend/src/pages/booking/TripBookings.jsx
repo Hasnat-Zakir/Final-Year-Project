@@ -6,6 +6,8 @@ import Pagination from '../../components/ui/Pagination'
 import Skeleton from '../../components/ui/Skeleton'
 import { useToast } from '../../components/ui/Toast'
 import { money, fmtDate, niceLabel } from '../../constants/accommodation'
+import { METHOD_LABEL } from '../../constants/booking'
+import { openPrivateFile } from '../../utils/files'
 
 const TONE = {
   pending: 'bg-amber-100 text-amber-800', accepted: 'bg-green-100 text-green-800', confirmed: 'bg-green-100 text-green-800',
@@ -47,6 +49,10 @@ function Card({ b, reload, admin }) {
       {b.status === 'rejected' && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">This booking was not approved.{b.adminNote ? ` Reason: ${b.adminNote}` : ''}</p>}
       {b.status === 'pending' && !admin && <p className="mt-3 text-sm text-ink/70">Waiting for an administrator to confirm your trip.</p>}
       {b.note && <p className="mt-2 text-sm italic">Note: “{b.note}”</p>}
+      {b.payment && (
+        <p className="mt-2 rounded-lg bg-mist p-2 text-sm">Advance paid{b.payment.amount ? <> <strong>{money(b.payment.amount)}</strong></> : ''} via <strong>{METHOD_LABEL[b.payment.method] || b.payment.method}</strong> · transaction ID <strong>{b.payment.transactionRef}</strong>
+          {b.payment.accountSnapshot?.accountNumber && <span className="text-ink/70"> · sent to {b.payment.accountSnapshot.accountNumber}</span>}
+          {b.payment.hasReceipt && <button type="button" className="ml-2 font-semibold text-secondary underline" onClick={() => openPrivateFile(`/trip-bookings/${b._id}/receipt`).catch((e) => toast(e.message, 'error'))}>View screenshot</button>}</p>)}
 
       <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="font-semibold text-secondary">{open ? '▾ Hide' : '▸ Show'} plan and costs</button>

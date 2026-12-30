@@ -140,3 +140,65 @@ describe('admin confirmation is the only step', () => {
     expect((await api('patch', `/trip-bookings/${tb._id}/cancel`, tok.tourist2)).status).toBe(404);
   });
 });
+
+describe('payment proof before confirming', () => {
+  const sharp = require('sharp');
+  let png;
+  const form = (token, extra = {}, file = true) => {
+    const r = request(app).post('/api/v1/trip-bookings').set(auth(tok.tourist2));
+    const f = { ...BASE, startDate: day(25), phone: '+92 300 1234567', clientToken: token, method: 'easypaisa', transactionRef: 'TX-1001', ...extra };
+    for (const [k, v] of Object.entries(f)) if (v !== undefined) r.field(k, String(v));
+    if (file) r.attach('file', png, { filename: 'proof.png', contentType: 'image/png' });
+    return r;
+  };
+  beforeAll(async () => {
+    png = await sharp({ create: { width: 40, height: 40, channels: 3, background: '#2a7' } }).png().toBuffer();
+    const r = await api('put', '/payment-methods/easypaisa', tok.superadmin, { enabled: true, accountTitle: 'GB Tours', accountNumber: '03001234567' });
+    expect(r.status).toBe(200);
+  });
+
+  test('the booking page can list the accounts to pay', async () => {
+    const res = await api('get', '/payment-methods');
+    expect(res.body.data.map((m) => m.type)).toContain('easypaisa');
+  });
+  test('without the account, transaction ID or screenshot the request is refused', async () => {
+    expect((await form('tok-pay-0001', {}, false)).status).toBe(400);
+    expect((await form('tok-pay-0002', { transactionRef: undefined })).status).toBe(400);
+    expect((await form('tok-pay-0003', { method: undefined })).status).toBe(400);
+    expect((await api('post', '/trip-bookings', tok.tourist2, { ...BASE, startDate: day(25), phone: '+92 300 1234567', clientToken: 'tok-pay-0004' })).status).toBe(400);
+    expect((await form('tok-pay-0005', {}, true).field('method', 'jazzcash')).status).toBe(400); // that method is not enabled
+  });
+  test('with proof it is saved; the screenshot is private to the tourist and staff', async () => {
+    const res = await form('tok-pay-0006');
+    expect(res.status).toBe(201);
+    const t = res.body.data;
+    expect(t.payment.method).toBe('easypaisa');
+    expect(t.payment.amount).toBe(Math.round(t.total * 0.2));
+    const qq = (await api('post', '/trip-bookings/quote', null, { ...BASE, startDate: day(25) })).body.data;
+    expect(qq.advancePercent).toBe(20);
+    expect(qq.advance).toBe(Math.round(qq.total * 0.2));
+    expect(t.payment.transactionRef).toBe('TX-1001');
+    expect(t.payment.hasReceipt).toBe(true);
+    expect(t.payment.receipt).toBeUndefined();
+    expect(JSON.stringify(t)).not.toMatch(/webp|receipt"/);
+    expect(t.payment.accountSnapshot.accountNumber).toBe('03001234567');
+    expect((await api('get', `/trip-bookings/${t._id}/receipt`, tok.tourist2)).status).toBe(200);
+    expect((await api('get', `/trip-bookings/${t._id}/receipt`, tok.admin)).status).toBe(200);
+    expect((await api('get', `/trip-bookings/${t._id}/receipt`, tok.tourist)).status).toBe(404);
+    expect((await api('get', `/trip-bookings/${t._id}/receipt`, tok.owner)).status).toBe(404);
+    expect((await api('get', `/trip-bookings/${t._id}/receipt`)).status).toBe(401);
+    const list = (await api('get', '/trip-bookings/manage?q=TX', tok.admin)).body.data;
+    expect(list.length === 0 || list[0].payment?.hasReceipt !== undefined).toBe(true);
+    // a double submit with the same token returns the same booking and does not need a second upload
+    const again = await form('tok-pay-0006');
+    expect(again.status).toBe(200);
+    expect(again.body.data._id).toBe(t._id);
+  });
+  test('the same transaction ID cannot be used twice, and a fake file is refused', async () => {
+    expect((await form('tok-pay-0007')).status).toBe(409);
+    const bad = request(app).post('/api/v1/trip-bookings').set(auth(tok.tourist2));
+    for (const [k, v] of Object.entries({ ...BASE, startDate: day(25), phone: '+92 300 1234567', clientToken: 'tok-pay-0008', method: 'easypaisa', transactionRef: 'TX-2002' })) bad.field(k, String(v));
+    bad.attach('file', Buffer.from('not an image'), { filename: 'x.png', contentType: 'image/png' });
+    expect((await bad).status).toBe(400);
+  });
+});

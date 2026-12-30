@@ -15,7 +15,8 @@ async function validateDocument(buffer) {
   let meta;
   try { meta = await sharp(buffer).metadata(); } catch { throw ApiError.badRequest('File is not a valid image or PDF'); }
   if (!['jpeg', 'png', 'webp'].includes(meta.format)) throw ApiError.badRequest('Only JPEG, PNG, WebP or PDF files are allowed');
-  const data = await sharp(buffer).rotate().resize({ width: 2400, withoutEnlargement: true }).webp({ quality: 85 }).toBuffer();
+  let data;
+  try { data = await sharp(buffer).rotate().resize({ width: 2400, withoutEnlargement: true }).webp({ quality: 85 }).toBuffer(); } catch { throw ApiError.badRequest('That image is damaged. Please choose another file.'); }
   return { data, ext: '.webp', mimeType: 'image/webp' };
 }
 
