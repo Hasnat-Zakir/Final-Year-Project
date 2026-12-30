@@ -98,7 +98,14 @@ async function create(user, input, file) {
   // If the admin has set up payment accounts, the tourist must say which one they paid and attach the screenshot.
   let payment; let key;
   const accounts = await methodSvc.listPublic();
-  if (accounts.length) {
+  if (!accounts.length) {
+    // No payment accounts are set up yet: a screenshot is still accepted (optional) so the team can check it.
+    if (file) {
+      const { data, ext, mimeType } = await validateDocument(file.buffer);
+      key = await privateStorage.save(data, ext);
+      payment = { amount: q.advance, method: 'other', transactionRef: (input.transactionRef || '').trim().toUpperCase() || undefined, receipt: { key, mimeType, size: data.length } };
+    }
+  } else {
     if (!input.method) throw ApiError.badRequest('Choose the account you sent the payment to');
     if (!input.transactionRef) throw ApiError.badRequest('Enter the transaction ID of your payment');
     if (!file) throw ApiError.badRequest('Upload a screenshot of your payment before confirming');

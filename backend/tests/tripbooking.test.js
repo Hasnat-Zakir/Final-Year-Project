@@ -141,6 +141,21 @@ describe('admin confirmation is the only step', () => {
   });
 });
 
+describe('screenshot is accepted even before payment accounts exist', () => {
+  test('optional, stored privately', async () => {
+    const sharp = require('sharp');
+    const png = await sharp({ create: { width: 30, height: 30, channels: 3, background: '#a52' } }).png().toBuffer();
+    const r = request(app).post('/api/v1/trip-bookings').set(auth(tok.tourist2));
+    for (const [k, v] of Object.entries({ ...BASE, startDate: day(27), phone: '+92 300 1234567', clientToken: 'tok-noacct-01' })) r.field(k, String(v));
+    r.attach('file', png, { filename: 'p.png', contentType: 'image/png' });
+    const res = await r;
+    expect(res.status).toBe(201);
+    expect(res.body.data.payment.hasReceipt).toBe(true);
+    expect(res.body.data.payment.amount).toBe(Math.round(res.body.data.total * 0.2));
+    expect((await api('post', '/trip-bookings', tok.tourist2, { ...BASE, startDate: day(28), phone: '+92 300 1234567', clientToken: 'tok-noacct-02' })).status).toBe(201);
+  });
+});
+
 describe('payment proof before confirming', () => {
   const sharp = require('sharp');
   let png;

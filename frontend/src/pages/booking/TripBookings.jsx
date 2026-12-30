@@ -50,7 +50,7 @@ function Card({ b, reload, admin }) {
       {b.status === 'pending' && !admin && <p className="mt-3 text-sm text-ink/70">Waiting for an administrator to confirm your trip.</p>}
       {b.note && <p className="mt-2 text-sm italic">Note: “{b.note}”</p>}
       {b.payment && (
-        <p className="mt-2 rounded-lg bg-mist p-2 text-sm">Advance paid{b.payment.amount ? <> <strong>{money(b.payment.amount)}</strong></> : ''} via <strong>{METHOD_LABEL[b.payment.method] || b.payment.method}</strong> · transaction ID <strong>{b.payment.transactionRef}</strong>
+        <p className="mt-2 rounded-lg bg-mist p-2 text-sm">Advance paid{b.payment.amount ? <> <strong>{money(b.payment.amount)}</strong></> : ''} {b.payment.method !== 'other' && <> via <strong>{METHOD_LABEL[b.payment.method] || b.payment.method}</strong></>}{b.payment.transactionRef && <> · transaction ID <strong>{b.payment.transactionRef}</strong></>}
           {b.payment.accountSnapshot?.accountNumber && <span className="text-ink/70"> · sent to {b.payment.accountSnapshot.accountNumber}</span>}
           {b.payment.hasReceipt && <button type="button" className="ml-2 font-semibold text-secondary underline" onClick={() => openPrivateFile(`/trip-bookings/${b._id}/receipt`).catch((e) => toast(e.message, 'error'))}>View screenshot</button>}</p>)}
 
