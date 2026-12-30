@@ -27,6 +27,7 @@ describe('website settings', () => {
     expect(res.status).toBe(200);
     expect(res.body.data.siteName).toBeTruthy();
     expect(res.body.data._id).toBeUndefined();
+    expect(res.body.data.contact.email).toBe('gbtourism005@gmail.com');
   });
   test('only settings:manage may update; partial update keeps sibling fields; cache refreshes', async () => {
     expect((await request(app).patch('/api/v1/settings').set(auth(admin)).send({ siteName: 'X' })).status).toBe(403);

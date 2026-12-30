@@ -3,6 +3,9 @@ const { settings: repo } = require('../repositories/cmsRepositories');
 
 const cache = new NodeCache({ stdTTL: 300 });
 
+// Shown as the website's contact email until an admin enters a different one in Admin -> Website settings.
+const DEFAULT_CONTACT_EMAIL = 'gbtourism005@gmail.com';
+
 // Editable starting point stored in the DB on first run; admins change everything afterwards.
 const DEFAULTS = {
   siteName: 'Gilgit-Baltistan Tourism & Culture',
@@ -21,6 +24,7 @@ const DEFAULTS = {
     { label: 'About', path: '/p/about-us', order: 6, visible: true },
     { label: 'Contact', path: '/p/contact-us', order: 7, visible: true },
   ],
+  contact: { email: DEFAULT_CONTACT_EMAIL },
   footer: { text: '', links: [{ label: 'Privacy Policy', path: '/p/privacy-policy' }, { label: 'Terms & Conditions', path: '/p/terms-and-conditions' }] },
 };
 
@@ -33,7 +37,7 @@ async function getPublic() {
   if (!s) {
     await ensureDefaults();
     const { _id, __v, key, createdAt, updatedAt, ...rest } = await repo.get();
-    s = rest;
+    s = { ...rest, contact: { ...rest.contact, email: rest.contact?.email || DEFAULT_CONTACT_EMAIL } };
     cache.set('public', s);
   }
   return s;
