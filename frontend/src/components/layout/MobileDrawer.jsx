@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { LuHouse, LuCompass, LuLandmark, LuMap, LuBedDouble, LuLuggage, LuUsers, LuFileText, LuX } from 'react-icons/lu'
 import { homeFor, useAuth } from '../../context/AuthContext'
+import { useSettings } from '../../context/SettingsContext'
+import useFetch from '../../hooks/useFetch'
 
 const MAIN = [
   { to: '/', label: 'Home', Icon: LuHouse, end: true },
@@ -31,9 +33,29 @@ function Scenery() {
   )
 }
 
+// The same photos as the home page banner, fading from one to the next. Falls back to the drawn mountains if there are none.
+function DrawerPhotos() {
+  const { data } = useFetch('/homepage-sections')
+  const images = [...new Set((data || []).flatMap((s) => s.config?.images || []))].slice(0, 8)
+  const [i, setI] = useState(0)
+  const [go, setGo] = useState(false)
+  useEffect(() => { const r = requestAnimationFrame(() => setGo(true)); return () => cancelAnimationFrame(r) }, [])
+  useEffect(() => {
+    if (images.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    const t = setInterval(() => setI((n) => (n + 1) % images.length), 4000)
+    return () => clearInterval(t)
+  }, [images.length])
+  if (!images.length) return <Scenery />
+  return images.map((src, n) => (
+    <img key={src} src={src} alt="" loading={n === 0 ? 'eager' : 'lazy'}
+      className={`hero-img absolute inset-0 h-full w-full object-cover ${n === i ? 'opacity-100' : 'opacity-0'} ${n === i && go ? 'hero-img-on' : ''}`} />
+  ))
+}
+
 // Right-hand slide-in menu for phones. Rendered in a portal so the sticky header's blur cannot clip it.
 export default function MobileDrawer({ open, onClose, returnFocusTo }) {
   const { user, logout } = useAuth()
+  const { settings } = useSettings()
   const { pathname } = useLocation()
   const panel = useRef(null)
   const closeBtn = useRef(null)
@@ -73,16 +95,22 @@ export default function MobileDrawer({ open, onClose, returnFocusTo }) {
       <aside ref={panel} role="dialog" aria-modal="true" aria-label="Menu"
         className="drawer-in absolute right-0 top-0 flex h-[100dvh] w-[324px] max-w-[85vw] flex-col overflow-hidden rounded-l-[28px] bg-[#FFFDF9] text-[#14243A] shadow-2xl">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <div className="relative h-[148px] shrink-0 overflow-hidden bg-[#14243A]">
-            <Scenery />
-            <div className="relative px-5 pt-6">
-              <p className="pr-14 font-serif text-[21px] font-bold leading-tight text-white">Gilgit-Baltistan</p>
-              <p className="font-serif text-base italic text-[#F2B33D]">Tourism &amp; Culture</p>
+          <div className="shrink-0">
+            <div className="flex h-[72px] items-center justify-between bg-white px-4">
+              <Link to="/" onClick={onClose} aria-label="Home"><img src={settings.logo || '/logo.png'} alt="GB Tourism, Gilgit-Baltistan" className="h-14 w-auto object-contain" /></Link>
+              <button ref={closeBtn} type="button" onClick={onClose} aria-label="Close menu"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F1ECE1] text-[#14243A] transition hover:bg-[#E6DFCF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2B33D]">
+                <LuX size={22} />
+              </button>
             </div>
-            <button ref={closeBtn} type="button" onClick={onClose} aria-label="Close menu"
-              className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#2C4568] text-white transition hover:bg-[#3D5C85] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2B33D]">
-              <LuX size={22} />
-            </button>
+            <div className="relative h-[120px] overflow-hidden bg-[#14243A]">
+              <DrawerPhotos />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B1626]/80 via-[#0B1626]/25 to-[#0B1626]/10" />
+              <div className="absolute inset-x-0 bottom-0 px-5 pb-3">
+                <p className="font-serif text-[21px] font-bold leading-tight text-white drop-shadow">Gilgit-Baltistan</p>
+                <p className="font-serif text-base italic text-[#F2B33D] drop-shadow">Tourism &amp; Culture</p>
+              </div>
+            </div>
           </div>
 
           <nav aria-label="Mobile" className="px-4 pb-4 pt-4">
